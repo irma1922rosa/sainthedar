@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Duelo de Personagens — NVIDIA AI + CVoice</title>
+  <title>Duelo de Personagens — NVIDIA AI + CVoice + Microsoft</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -54,7 +54,6 @@
         <button id="cvoice-modal-close" type="button" class="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition cursor-pointer">&times;</button>
       </div>
 
-      <!-- Chave CVoice -->
       <div>
         <label for="cvoice-key-input" class="block text-xs font-medium text-zinc-300 mb-1.5">
           Chave API CVoice
@@ -78,7 +77,6 @@
         <p id="cvoice-status" class="mt-1.5 text-xs text-zinc-400"></p>
       </div>
 
-      <!-- Busca + Lista de Vozes -->
       <div id="cvoice-picker-wrap" class="hidden space-y-2.5">
         <input
           id="cvoice-search"
@@ -89,7 +87,6 @@
         <div id="cvoice-voices-list" class="max-h-60 overflow-y-auto chat-scroll space-y-1.5 pr-1"></div>
       </div>
 
-      <!-- Rodapé do Modal -->
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800">
         <button
           id="cvoice-clear-btn"
@@ -109,13 +106,45 @@
     </div>
   </div>
 
+  <!-- MODAL MICROSOFT VOZES (Antônio e Fernanda) -->
+  <div id="ms-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h3 id="ms-modal-title" class="text-lg font-bold text-white">🗣️🫠 Vozes Microsoft — Personagem 1</h3>
+          <p class="text-xs text-zinc-400">Opcional: escolha uma das vozes da Microsoft em Português (Brasil).</p>
+        </div>
+        <button id="ms-modal-close" type="button" class="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition cursor-pointer">&times;</button>
+      </div>
+
+      <div id="ms-voices-list" class="space-y-2"></div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800">
+        <button
+          id="ms-clear-btn"
+          type="button"
+          class="rounded-xl border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 px-3.5 py-2 text-xs font-medium text-zinc-200 transition cursor-pointer"
+        >
+          Usar voz do navegador
+        </button>
+        <button
+          id="ms-done-btn"
+          type="button"
+          class="rounded-xl bg-zinc-100 hover:bg-white px-4 py-2 text-xs font-bold text-zinc-950 transition cursor-pointer"
+        >
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- TELA 1: CONFIGURAÇÃO -->
   <main id="setup-view" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-2xl rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 sm:p-8 shadow-2xl backdrop-blur">
       <div class="mb-6 flex items-center justify-between gap-3">
         <div>
           <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/20">
-            NVIDIA NIM API + CVoice
+            NVIDIA NIM API + CVoice + Microsoft
           </span>
           <h1 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-white">
             Conversa Infinita de Personagens
@@ -152,19 +181,30 @@
 
         <!-- Personagem 1 -->
         <div class="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <label for="persona-1" class="block text-sm font-semibold text-emerald-400">
               Personalidade do(a) personagem 1
             </label>
-            <button
-              id="cvoice-btn-1"
-              type="button"
-              title="Escolher voz CVoice (opcional)"
-              class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer"
-            >
-              <span>🗣️</span>
-              <span id="cvoice-label-1">CVoice</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="cvoice-btn-1"
+                type="button"
+                title="Escolher voz CVoice (opcional)"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer"
+              >
+                <span>🗣️</span>
+                <span id="cvoice-label-1">CVoice</span>
+              </button>
+              <button
+                id="ms-btn-1"
+                type="button"
+                title="Escolher voz Microsoft PT-BR (opcional)"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer"
+              >
+                <span>🗣️🫠</span>
+                <span id="ms-label-1" class="hidden sm:inline">Microsoft</span>
+              </button>
+            </div>
           </div>
           <textarea
             id="persona-1"
@@ -187,19 +227,30 @@
 
         <!-- Personagem 2 -->
         <div class="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <label for="persona-2" class="block text-sm font-semibold text-sky-400">
               Personalidade do(a) personagem 2
             </label>
-            <button
-              id="cvoice-btn-2"
-              type="button"
-              title="Escolher voz CVoice (opcional)"
-              class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer"
-            >
-              <span>🗣️</span>
-              <span id="cvoice-label-2">CVoice</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="cvoice-btn-2"
+                type="button"
+                title="Escolher voz CVoice (opcional)"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer"
+              >
+                <span>🗣️</span>
+                <span id="cvoice-label-2">CVoice</span>
+              </button>
+              <button
+                id="ms-btn-2"
+                type="button"
+                title="Escolher voz Microsoft PT-BR (opcional)"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer"
+              >
+                <span>🗣️🫠</span>
+                <span id="ms-label-2" class="hidden sm:inline">Microsoft</span>
+              </button>
+            </div>
           </div>
           <textarea
             id="persona-2"
@@ -249,7 +300,7 @@
           <span id="dot-1" class="h-3 w-3 rounded-full bg-zinc-600 shrink-0"></span>
           <h2 class="text-sm sm:text-base font-bold text-emerald-400 truncate">Personagem 1</h2>
           <span id="badge-gender-1" class="rounded-md bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-300">Homem</span>
-          <span id="badge-voice-1" class="hidden rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-medium text-emerald-300 truncate max-w-[140px]"></span>
+          <span id="badge-voice-1" class="hidden rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-medium text-emerald-300 truncate max-w-[160px]"></span>
           <span id="status-1" class="rounded-full bg-zinc-900 border border-zinc-800 px-2.5 py-0.5 text-xs text-zinc-400">
             🎙️ Microfone ativo
           </span>
@@ -282,7 +333,7 @@
           <span id="dot-2" class="h-3 w-3 rounded-full bg-zinc-600 shrink-0"></span>
           <h2 class="text-sm sm:text-base font-bold text-sky-400 truncate">Personagem 2</h2>
           <span id="badge-gender-2" class="rounded-md bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-300">Mulher</span>
-          <span id="badge-voice-2" class="hidden rounded-md bg-sky-500/15 border border-sky-500/30 px-2 py-0.5 text-[11px] font-medium text-sky-300 truncate max-w-[140px]"></span>
+          <span id="badge-voice-2" class="hidden rounded-md bg-sky-500/15 border border-sky-500/30 px-2 py-0.5 text-[11px] font-medium text-sky-300 truncate max-w-[160px]"></span>
           <span id="status-2" class="rounded-full bg-zinc-900 border border-zinc-800 px-2.5 py-0.5 text-xs text-zinc-400">
             🎙️ Microfone ativo
           </span>
@@ -337,6 +388,11 @@
       ];
       let activeModelIndex = 0;
 
+      const MS_VOICES = [
+        { id: 'pt-BR-AntonioNeural', name: 'Antônio', desc: 'Microsoft Português (Brasil) — Masculina' },
+        { id: 'pt-BR-FranciscaNeural', name: 'Fernanda', desc: 'Microsoft Português (Brasil) — Feminina' }
+      ];
+
       const state = {
         apiKey: '',
         cvoiceKey: '',
@@ -348,8 +404,8 @@
         currentAudioUrl: null,
         previewAudio: null,
         history: [],
-        char1: { persona: '', gender: 'homem', audioOn: true, cvoiceId: '', cvoiceName: '' },
-        char2: { persona: '', gender: 'mulher', audioOn: true, cvoiceId: '', cvoiceName: '' },
+        char1: { persona: '', gender: 'homem', audioOn: true, cvoiceId: '', cvoiceName: '', msVoiceId: '', msVoiceName: '' },
+        char2: { persona: '', gender: 'mulher', audioOn: true, cvoiceId: '', cvoiceName: '', msVoiceId: '', msVoiceName: '' },
         turn: 1
       };
 
@@ -368,6 +424,11 @@
       const cvoiceLabel1 = document.getElementById('cvoice-label-1');
       const cvoiceLabel2 = document.getElementById('cvoice-label-2');
 
+      const msBtn1 = document.getElementById('ms-btn-1');
+      const msBtn2 = document.getElementById('ms-btn-2');
+      const msLabel1 = document.getElementById('ms-label-1');
+      const msLabel2 = document.getElementById('ms-label-2');
+
       const cvoiceModal = document.getElementById('cvoice-modal');
       const cvoiceModalTitle = document.getElementById('cvoice-modal-title');
       const cvoiceModalClose = document.getElementById('cvoice-modal-close');
@@ -379,6 +440,13 @@
       const cvoiceVoicesList = document.getElementById('cvoice-voices-list');
       const cvoiceClearBtn = document.getElementById('cvoice-clear-btn');
       const cvoiceDoneBtn = document.getElementById('cvoice-done-btn');
+
+      const msModal = document.getElementById('ms-modal');
+      const msModalTitle = document.getElementById('ms-modal-title');
+      const msModalClose = document.getElementById('ms-modal-close');
+      const msVoicesList = document.getElementById('ms-voices-list');
+      const msClearBtn = document.getElementById('ms-clear-btn');
+      const msDoneBtn = document.getElementById('ms-done-btn');
 
       const dot1 = document.getElementById('dot-1');
       const dot2 = document.getElementById('dot-2');
@@ -451,22 +519,45 @@
         return checked ? checked.value : 'homem';
       }
 
-      // === CVOICE MODAL & VOZES ===
       function updateVoiceButtons() {
+        // Personagem 1 CVoice
         if (state.char1.cvoiceName) {
           cvoiceLabel1.textContent = state.char1.cvoiceName;
-          cvoiceBtn1.classList.add('border-emerald-500/50', 'bg-emerald-500/15', 'text-emerald-300');
+          cvoiceBtn1.className = 'inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300 transition cursor-pointer';
         } else {
           cvoiceLabel1.textContent = 'CVoice';
-          cvoiceBtn1.classList.remove('border-emerald-500/50', 'bg-emerald-500/15', 'text-emerald-300');
+          cvoiceBtn1.className = 'inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer';
         }
 
+        // Personagem 1 Microsoft
+        if (state.char1.msVoiceName) {
+          msLabel1.textContent = state.char1.msVoiceName;
+          msLabel1.classList.remove('hidden');
+          msBtn1.className = 'inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300 transition cursor-pointer';
+        } else {
+          msLabel1.textContent = 'Microsoft';
+          msLabel1.className = 'hidden sm:inline';
+          msBtn1.className = 'inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer';
+        }
+
+        // Personagem 2 CVoice
         if (state.char2.cvoiceName) {
           cvoiceLabel2.textContent = state.char2.cvoiceName;
-          cvoiceBtn2.classList.add('border-sky-500/50', 'bg-sky-500/15', 'text-sky-300');
+          cvoiceBtn2.className = 'inline-flex items-center gap-1.5 rounded-lg border border-sky-500/50 bg-sky-500/15 px-2.5 py-1 text-xs font-medium text-sky-300 transition cursor-pointer';
         } else {
           cvoiceLabel2.textContent = 'CVoice';
-          cvoiceBtn2.classList.remove('border-sky-500/50', 'bg-sky-500/15', 'text-sky-300');
+          cvoiceBtn2.className = 'inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer';
+        }
+
+        // Personagem 2 Microsoft
+        if (state.char2.msVoiceName) {
+          msLabel2.textContent = state.char2.msVoiceName;
+          msLabel2.classList.remove('hidden');
+          msBtn2.className = 'inline-flex items-center gap-1.5 rounded-lg border border-sky-500/50 bg-sky-500/15 px-2.5 py-1 text-xs font-medium text-sky-300 transition cursor-pointer';
+        } else {
+          msLabel2.textContent = 'Microsoft';
+          msLabel2.className = 'hidden sm:inline';
+          msBtn2.className = 'inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer';
         }
       }
 
@@ -477,6 +568,7 @@
         }
       }
 
+      // === MODAL CVOICE ===
       function renderVoiceList(filter = '') {
         const q = filter.trim().toLowerCase();
         const targetChar = state.editingVoiceFor === 1 ? state.char1 : state.char2;
@@ -512,6 +604,8 @@
           info.addEventListener('click', () => {
             targetChar.cvoiceId = v.voice_id;
             targetChar.cvoiceName = v.name || v.voice_id;
+            targetChar.msVoiceId = '';
+            targetChar.msVoiceName = '';
             updateVoiceButtons();
             renderVoiceList(cvoiceSearch.value);
           });
@@ -619,6 +713,65 @@
         closeCvoiceModal();
       });
 
+      // === MODAL MICROSOFT (ANTÔNIO E FERNANDA) ===
+      function renderMsVoices() {
+        const targetChar = state.editingVoiceFor === 1 ? state.char1 : state.char2;
+        msVoicesList.innerHTML = '';
+
+        for (const v of MS_VOICES) {
+          const isSelected = targetChar.msVoiceId === v.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left rounded-xl border px-4 py-3 transition cursor-pointer ${
+            isSelected
+              ? 'border-emerald-500/60 bg-emerald-500/15 text-white'
+              : 'border-zinc-800 bg-zinc-950/70 text-zinc-200 hover:border-zinc-700'
+          }`;
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold">${v.name}</span>
+              ${isSelected ? '<span class="text-xs font-semibold text-emerald-400">Selecionada</span>' : ''}
+            </div>
+            <div class="mt-0.5 text-xs text-zinc-400">${v.desc}</div>
+          `;
+          btn.addEventListener('click', () => {
+            targetChar.msVoiceId = v.id;
+            targetChar.msVoiceName = v.name;
+            targetChar.cvoiceId = '';
+            targetChar.cvoiceName = '';
+            updateVoiceButtons();
+            renderMsVoices();
+          });
+          msVoicesList.appendChild(btn);
+        }
+      }
+
+      function openMsModal(charNum) {
+        state.editingVoiceFor = charNum;
+        msModalTitle.textContent = `🗣️🫠 Vozes Microsoft — Personagem ${charNum}`;
+        renderMsVoices();
+        msModal.classList.remove('hidden');
+        msModal.classList.add('flex');
+      }
+
+      function closeMsModal() {
+        msModal.classList.add('hidden');
+        msModal.classList.remove('flex');
+      }
+
+      msBtn1.addEventListener('click', () => openMsModal(1));
+      msBtn2.addEventListener('click', () => openMsModal(2));
+      msModalClose.addEventListener('click', closeMsModal);
+      msDoneBtn.addEventListener('click', closeMsModal);
+      msClearBtn.addEventListener('click', () => {
+        const targetChar = state.editingVoiceFor === 1 ? state.char1 : state.char2;
+        targetChar.msVoiceId = '';
+        targetChar.msVoiceName = '';
+        updateVoiceButtons();
+        renderMsVoices();
+        closeMsModal();
+      });
+
       // === ÁUDIO NO PALCO ===
       function stopCurrentPlayback() {
         if (state.currentAudio) {
@@ -678,8 +831,8 @@
         const pool = ptVoices.length ? ptVoices : availableVoices;
         if (!pool.length) return null;
 
-        const femaleHints = ['female', 'mulher', 'feminina', 'maria', 'francisca', 'raquel', 'helena', 'luciana', 'vitoria', 'thalita', 'google português'];
-        const maleHints = ['male', 'homem', 'masculino', 'daniel', 'antonio', 'ricardo', 'tiago', 'felipe', 'fabio', 'duarte'];
+        const femaleHints = ['female', 'mulher', 'feminina', 'maria', 'francisca', 'fernanda', 'raquel', 'helena', 'luciana', 'vitoria', 'thalita', 'google português'];
+        const maleHints = ['male', 'homem', 'masculino', 'daniel', 'antonio', 'antônio', 'ricardo', 'tiago', 'felipe', 'fabio', 'duarte'];
         const hints = gender === 'mulher' ? femaleHints : maleHints;
 
         const matched = pool.find((v) => hints.some((h) => v.name.toLowerCase().includes(h)));
@@ -719,6 +872,34 @@
           } catch (_) {
             setTimeout(resolve, 2200);
           }
+        });
+      }
+
+      async function playAudioBlob(blob) {
+        if (!state.running) return;
+        const url = URL.createObjectURL(blob);
+        state.currentAudioUrl = url;
+        const audio = new Audio(url);
+        state.currentAudio = audio;
+
+        await new Promise((resolve) => {
+          let finished = false;
+          const done = () => {
+            if (!finished) {
+              finished = true;
+              clearTimeout(safetyTimer);
+              if (state.currentAudioUrl === url) {
+                URL.revokeObjectURL(url);
+                state.currentAudioUrl = null;
+              }
+              if (state.currentAudio === audio) state.currentAudio = null;
+              resolve();
+            }
+          };
+          audio.onended = done;
+          audio.onerror = done;
+          const safetyTimer = setTimeout(done, 25000);
+          audio.play().catch(done);
         });
       }
 
@@ -762,32 +943,28 @@
         }
 
         const blob = await res.blob();
-        if (!state.running) return;
+        await playAudioBlob(blob);
+      }
 
-        const url = URL.createObjectURL(blob);
-        state.currentAudioUrl = url;
-        const audio = new Audio(url);
-        state.currentAudio = audio;
-
-        await new Promise((resolve) => {
-          let finished = false;
-          const done = () => {
-            if (!finished) {
-              finished = true;
-              clearTimeout(safetyTimer);
-              if (state.currentAudioUrl === url) {
-                URL.revokeObjectURL(url);
-                state.currentAudioUrl = null;
-              }
-              if (state.currentAudio === audio) state.currentAudio = null;
-              resolve();
-            }
-          };
-          audio.onended = done;
-          audio.onerror = done;
-          const safetyTimer = setTimeout(done, 25000);
-          audio.play().catch(done);
+      async function speakWithMicrosoft(text, voiceId) {
+        const res = await fetch('/api/edge-tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, voice: voiceId }),
+          signal: state.abortController ? state.abortController.signal : undefined
         });
+
+        if (!res.ok) {
+          let errMsg = `Erro Microsoft TTS ${res.status}`;
+          try {
+            const j = await res.json();
+            errMsg = j?.error || errMsg;
+          } catch (_) {}
+          throw new Error(errMsg);
+        }
+
+        const blob = await res.blob();
+        await playAudioBlob(blob);
       }
 
       async function speakText(text, charObj) {
@@ -815,6 +992,16 @@
           } catch (err) {
             if (err.name === 'AbortError' || !state.running) return;
             showToast(`CVoice falhou (${err.message}). Usando voz do navegador.`);
+          }
+        }
+
+        if (charObj.msVoiceId) {
+          try {
+            await speakWithMicrosoft(text, charObj.msVoiceId);
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError' || !state.running) return;
+            showToast(`Voz Microsoft falhou (${err.message}). Usando voz do navegador.`);
           }
         }
 
@@ -1017,11 +1204,18 @@
         if (state.char1.cvoiceName) {
           badgeVoice1.textContent = `🗣️ ${state.char1.cvoiceName}`;
           badgeVoice1.classList.remove('hidden');
+        } else if (state.char1.msVoiceName) {
+          badgeVoice1.textContent = `🗣️🫠 ${state.char1.msVoiceName}`;
+          badgeVoice1.classList.remove('hidden');
         } else {
           badgeVoice1.classList.add('hidden');
         }
+
         if (state.char2.cvoiceName) {
           badgeVoice2.textContent = `🗣️ ${state.char2.cvoiceName}`;
+          badgeVoice2.classList.remove('hidden');
+        } else if (state.char2.msVoiceName) {
+          badgeVoice2.textContent = `🗣️🫠 ${state.char2.msVoiceName}`;
           badgeVoice2.classList.remove('hidden');
         } else {
           badgeVoice2.classList.add('hidden');
