@@ -36,7 +36,7 @@
 <body class="min-h-screen bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30">
 
   <!-- Toast de aviso/erro -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] hidden max-w-md w-[90%] rounded-xl border border-red-500/40 bg-zinc-900/95 px-4 py-3 text-sm text-red-200 shadow-2xl backdrop-blur">
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] hidden max-w-md w-[90%] rounded-xl border border-red-500/40 bg-zinc-900/95 px-4 py-3 text-sm text-red-200 shadow-2xl backdrop-blur">
     <div class="flex items-start justify-between gap-3">
       <p id="toast-msg" class="leading-snug"></p>
       <button id="toast-close" type="button" class="text-zinc-400 hover:text-zinc-100 text-base leading-none">&times;</button>
@@ -138,8 +138,77 @@
     </div>
   </div>
 
+  <!-- MODAL CONVERSA 1-PARA-1 (AO APERTAR 1️⃣🎤✅) -->
+  <div id="solo-setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold text-white">1️⃣🎤✅ Conversar com a IA</h3>
+          <p class="text-xs text-zinc-400">Quer escolher uma personalidade para a IA antes de começar?</p>
+        </div>
+        <button id="solo-modal-close" type="button" class="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition cursor-pointer">&times;</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="solo-persona-input" class="block text-xs font-medium text-zinc-300 mb-1.5">
+            Personalidade da IA (opcional)
+          </label>
+          <textarea
+            id="solo-persona-input"
+            rows="3"
+            placeholder="Deixe vazio para conversar com uma IA padrão prestativa, ou digite a personalidade..."
+            class="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none resize-none"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-zinc-400">Voz:</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs text-zinc-200">
+              <input type="checkbox" name="solo-gender" value="homem" class="solo-gender-check h-3.5 w-3.5 rounded border-zinc-600 bg-zinc-900 text-emerald-500" />
+              <span>Homem</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs text-zinc-200">
+              <input type="checkbox" name="solo-gender" value="mulher" class="solo-gender-check h-3.5 w-3.5 rounded border-zinc-600 bg-zinc-900 text-emerald-500" checked />
+              <span>Mulher</span>
+            </label>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="solo-cvoice-btn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-950 hover:bg-zinc-800 px-2 py-1 text-[11px] text-zinc-200 cursor-pointer">
+              <span>🗣️</span>
+              <span id="solo-cvoice-label">CVoice</span>
+            </button>
+            <button id="solo-ms-btn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-950 hover:bg-zinc-800 px-2 py-1 text-[11px] text-zinc-200 cursor-pointer">
+              <span>🗣️🫠</span>
+              <span id="solo-ms-label">Microsoft</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800">
+        <button
+          id="solo-skip-btn"
+          type="button"
+          class="rounded-xl border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 px-3.5 py-2 text-xs font-medium text-zinc-200 transition cursor-pointer"
+        >
+          Sem personalidade
+        </button>
+        <button
+          id="solo-start-btn"
+          type="button"
+          class="rounded-xl bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-xs font-bold text-zinc-950 transition cursor-pointer"
+        >
+          Conversar ▶️
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- TELA 1: CONFIGURAÇÃO -->
-  <main id="setup-view" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+  <main id="setup-view" class="min-h-screen flex items-center justify-center p-4 sm:p-6 pb-16 relative">
     <div class="w-full max-w-2xl rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 sm:p-8 shadow-2xl backdrop-blur">
       <div class="mb-6 flex items-center justify-between gap-3">
         <div>
@@ -288,6 +357,16 @@
         </div>
       </form>
     </div>
+
+    <!-- BOTÃO PEQUENO NO CANTO INFERIOR DIREITO: 1️⃣🎤✅ -->
+    <button
+      id="solo-entry-btn"
+      type="button"
+      title="Conversar você mesmo com a IA"
+      class="fixed bottom-3 right-3 z-40 rounded-lg border border-zinc-700/80 bg-zinc-900/90 hover:bg-zinc-800 px-2.5 py-1 text-xs shadow-lg backdrop-blur transition cursor-pointer"
+    >
+      1️⃣🎤✅
+    </button>
   </main>
 
   <!-- TELA 2: TELA DIVIDIDA (EM CIMA PERSONAGEM 1 / TRAÇO NO MEIO / EM BAIXO PERSONAGEM 2) -->
@@ -377,6 +456,112 @@
     </button>
   </section>
 
+  <!-- TELA 3: CONVERSA DIRETA 1-PARA-1 (VOCÊ ↔ IA) -->
+  <section id="solo-view" class="hidden h-screen w-screen flex flex-col overflow-hidden bg-zinc-950">
+    <!-- Cabeçalho Solo -->
+    <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 bg-zinc-900/80 px-4 sm:px-6 py-3 backdrop-blur">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="solo-dot" class="h-3 w-3 rounded-full bg-emerald-400 pulse-ring shrink-0"></span>
+        <div class="min-w-0">
+          <h2 id="solo-header-title" class="text-sm sm:text-base font-bold text-white truncate">Conversa com a IA</h2>
+          <p id="solo-status" class="text-xs text-zinc-400 truncate">Pronto</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="solo-audio-toggle"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer"
+        >
+          <span>🔊</span>
+          <span>Áudio</span>
+        </button>
+        <button
+          id="solo-exit-btn"
+          type="button"
+          title="Voltar ao início"
+          class="inline-flex items-center gap-1 rounded-lg border border-red-500/40 bg-red-500/15 hover:bg-red-500/25 px-3 py-1.5 text-xs font-semibold text-red-200 transition cursor-pointer"
+        >
+          <span>🛑</span>
+          <span>Sair</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mensagens Solo -->
+    <div id="solo-feed" class="flex-1 min-h-0 overflow-y-auto chat-scroll px-4 sm:px-8 py-4 space-y-3">
+      <p class="text-sm text-zinc-500 italic text-center pt-6">
+        Fale no microfone ou use ⌨️ para digitar. Você também pode anexar imagens ou arquivos de texto compatíveis com a NVIDIA.
+      </p>
+    </div>
+
+    <!-- Arquivos anexados -->
+    <div id="solo-attachments-bar" class="hidden shrink-0 border-t border-zinc-800/80 bg-zinc-900/60 px-4 sm:px-6 py-2 flex flex-wrap gap-2"></div>
+
+    <!-- Barra de Controle Inferior (Voz / Teclado / Arquivos) -->
+    <footer class="shrink-0 border-t border-zinc-800 bg-zinc-900/90 px-4 sm:px-6 py-3 backdrop-blur">
+      <input
+        id="solo-file-input"
+        type="file"
+        multiple
+        accept="image/png,image/jpeg,image/webp,image/gif,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.srt,.xml,.log"
+        class="hidden"
+      />
+
+      <div class="flex items-center gap-2 max-w-4xl mx-auto">
+        <!-- Botão Anexar Arquivo compatível com NVIDIA -->
+        <button
+          id="solo-attach-btn"
+          type="button"
+          title="Enviar imagem ou arquivo de texto/código compatível com a NVIDIA"
+          class="shrink-0 flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-700 bg-zinc-950 hover:bg-zinc-800 text-lg transition cursor-pointer"
+        >
+          📎
+        </button>
+
+        <!-- Modo Voz -->
+        <div id="solo-voice-controls" class="flex-1 flex items-center justify-center gap-3">
+          <button
+            id="solo-mic-btn"
+            type="button"
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-6 py-2.5 text-sm font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+          >
+            <span>🎤</span>
+            <span id="solo-mic-label">Ouvindo você...</span>
+          </button>
+        </div>
+
+        <!-- Modo Teclado (oculto inicialmente até apertar ⌨️) -->
+        <form id="solo-text-form" class="hidden flex-1 flex items-center gap-2">
+          <input
+            id="solo-text-input"
+            type="text"
+            placeholder="Digite sua mensagem..."
+            class="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+          />
+          <button
+            id="solo-send-btn"
+            type="submit"
+            class="shrink-0 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-4 py-2.5 text-sm font-bold text-zinc-950 transition cursor-pointer"
+          >
+            Enviar
+          </button>
+        </form>
+
+        <!-- Botão ⌨️ / 🎤 para alternar voz <-> texto -->
+        <button
+          id="solo-mode-toggle"
+          type="button"
+          title="Trocar entre voz e texto"
+          class="shrink-0 flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-700 bg-zinc-950 hover:bg-zinc-800 text-lg transition cursor-pointer"
+        >
+          ⌨️
+        </button>
+      </div>
+    </footer>
+  </section>
+
   <script>
     (() => {
       const NVIDIA_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
@@ -386,6 +571,7 @@
         'nvidia/nemotron-3-ultra-550b-a55b',
         'openai/gpt-oss-120b'
       ];
+      const NVIDIA_VISION_MODEL = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
       let activeModelIndex = 0;
 
       const MS_VOICES = [
@@ -397,7 +583,7 @@
         apiKey: '',
         cvoiceKey: '',
         cvoiceVoices: [],
-        editingVoiceFor: 1,
+        editingVoiceFor: 1, // 1, 2, or 'solo'
         running: false,
         abortController: null,
         currentAudio: null,
@@ -406,11 +592,22 @@
         history: [],
         char1: { persona: '', gender: 'homem', audioOn: true, cvoiceId: '', cvoiceName: '', msVoiceId: '', msVoiceName: '' },
         char2: { persona: '', gender: 'mulher', audioOn: true, cvoiceId: '', cvoiceName: '', msVoiceId: '', msVoiceName: '' },
-        turn: 1
+        turn: 1,
+        solo: {
+          active: false,
+          busy: false,
+          inputMode: 'voice', // 'voice' | 'text'
+          micListening: false,
+          recognition: null,
+          history: [],
+          attachments: [], // { name, kind: 'image'|'text', dataUrl?, textContent? }
+          char: { persona: '', gender: 'mulher', audioOn: true, cvoiceId: '', cvoiceName: '', msVoiceId: '', msVoiceName: '' }
+        }
       };
 
       const setupView = document.getElementById('setup-view');
       const stageView = document.getElementById('stage-view');
+      const soloView = document.getElementById('solo-view');
       const setupForm = document.getElementById('setup-form');
       const keyInput = document.getElementById('nvidia-key');
       const toggleKeyVis = document.getElementById('toggle-key-vis');
@@ -447,6 +644,35 @@
       const msVoicesList = document.getElementById('ms-voices-list');
       const msClearBtn = document.getElementById('ms-clear-btn');
       const msDoneBtn = document.getElementById('ms-done-btn');
+
+      // Solo elements
+      const soloEntryBtn = document.getElementById('solo-entry-btn');
+      const soloSetupModal = document.getElementById('solo-setup-modal');
+      const soloModalClose = document.getElementById('solo-modal-close');
+      const soloPersonaInput = document.getElementById('solo-persona-input');
+      const soloGenderChecks = document.querySelectorAll('.solo-gender-check');
+      const soloCvoiceBtn = document.getElementById('solo-cvoice-btn');
+      const soloCvoiceLabel = document.getElementById('solo-cvoice-label');
+      const soloMsBtn = document.getElementById('solo-ms-btn');
+      const soloMsLabel = document.getElementById('solo-ms-label');
+      const soloSkipBtn = document.getElementById('solo-skip-btn');
+      const soloStartBtn = document.getElementById('solo-start-btn');
+
+      const soloDot = document.getElementById('solo-dot');
+      const soloHeaderTitle = document.getElementById('solo-header-title');
+      const soloStatus = document.getElementById('solo-status');
+      const soloAudioToggle = document.getElementById('solo-audio-toggle');
+      const soloExitBtn = document.getElementById('solo-exit-btn');
+      const soloFeed = document.getElementById('solo-feed');
+      const soloAttachmentsBar = document.getElementById('solo-attachments-bar');
+      const soloFileInput = document.getElementById('solo-file-input');
+      const soloAttachBtn = document.getElementById('solo-attach-btn');
+      const soloVoiceControls = document.getElementById('solo-voice-controls');
+      const soloMicBtn = document.getElementById('solo-mic-btn');
+      const soloMicLabel = document.getElementById('solo-mic-label');
+      const soloTextForm = document.getElementById('solo-text-form');
+      const soloTextInput = document.getElementById('solo-text-input');
+      const soloModeToggle = document.getElementById('solo-mode-toggle');
 
       const dot1 = document.getElementById('dot-1');
       const dot2 = document.getElementById('dot-2');
@@ -513,14 +739,19 @@
       }
       bindExclusiveCheckboxes(genderChecks1);
       bindExclusiveCheckboxes(genderChecks2);
+      bindExclusiveCheckboxes(soloGenderChecks);
 
       function getSelectedGender(nodeList) {
         const checked = Array.from(nodeList).find((el) => el.checked);
         return checked ? checked.value : 'homem';
       }
 
+      function getTargetChar(target) {
+        if (target === 'solo') return state.solo.char;
+        return target === 1 ? state.char1 : state.char2;
+      }
+
       function updateVoiceButtons() {
-        // Personagem 1 CVoice
         if (state.char1.cvoiceName) {
           cvoiceLabel1.textContent = state.char1.cvoiceName;
           cvoiceBtn1.className = 'inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300 transition cursor-pointer';
@@ -529,7 +760,6 @@
           cvoiceBtn1.className = 'inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer';
         }
 
-        // Personagem 1 Microsoft
         if (state.char1.msVoiceName) {
           msLabel1.textContent = state.char1.msVoiceName;
           msLabel1.classList.remove('hidden');
@@ -540,7 +770,6 @@
           msBtn1.className = 'inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer';
         }
 
-        // Personagem 2 CVoice
         if (state.char2.cvoiceName) {
           cvoiceLabel2.textContent = state.char2.cvoiceName;
           cvoiceBtn2.className = 'inline-flex items-center gap-1.5 rounded-lg border border-sky-500/50 bg-sky-500/15 px-2.5 py-1 text-xs font-medium text-sky-300 transition cursor-pointer';
@@ -549,7 +778,6 @@
           cvoiceBtn2.className = 'inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer';
         }
 
-        // Personagem 2 Microsoft
         if (state.char2.msVoiceName) {
           msLabel2.textContent = state.char2.msVoiceName;
           msLabel2.classList.remove('hidden');
@@ -559,6 +787,9 @@
           msLabel2.className = 'hidden sm:inline';
           msBtn2.className = 'inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer';
         }
+
+        soloCvoiceLabel.textContent = state.solo.char.cvoiceName || 'CVoice';
+        soloMsLabel.textContent = state.solo.char.msVoiceName || 'Microsoft';
       }
 
       function stopPreviewAudio() {
@@ -571,7 +802,7 @@
       // === MODAL CVOICE ===
       function renderVoiceList(filter = '') {
         const q = filter.trim().toLowerCase();
-        const targetChar = state.editingVoiceFor === 1 ? state.char1 : state.char2;
+        const targetChar = getTargetChar(state.editingVoiceFor);
         const filtered = state.cvoiceVoices.filter((v) => {
           const name = (v.name || '').toLowerCase();
           const labels = Object.values(v.labels || {}).join(' ').toLowerCase();
@@ -678,9 +909,10 @@
         }
       }
 
-      function openCvoiceModal(charNum) {
-        state.editingVoiceFor = charNum;
-        cvoiceModalTitle.textContent = `🗣️ Voz CVoice — Personagem ${charNum}`;
+      function openCvoiceModal(target) {
+        state.editingVoiceFor = target;
+        const label = target === 'solo' ? 'IA (Solo)' : `Personagem ${target}`;
+        cvoiceModalTitle.textContent = `🗣️ Voz CVoice — ${label}`;
         if (state.cvoiceKey) cvoiceKeyInput.value = state.cvoiceKey;
         cvoiceModal.classList.remove('hidden');
         cvoiceModal.classList.add('flex');
@@ -700,12 +932,13 @@
 
       cvoiceBtn1.addEventListener('click', () => openCvoiceModal(1));
       cvoiceBtn2.addEventListener('click', () => openCvoiceModal(2));
+      soloCvoiceBtn.addEventListener('click', () => openCvoiceModal('solo'));
       cvoiceModalClose.addEventListener('click', closeCvoiceModal);
       cvoiceDoneBtn.addEventListener('click', closeCvoiceModal);
       cvoiceLoadBtn.addEventListener('click', loadCvoiceVoices);
       cvoiceSearch.addEventListener('input', () => renderVoiceList(cvoiceSearch.value));
       cvoiceClearBtn.addEventListener('click', () => {
-        const targetChar = state.editingVoiceFor === 1 ? state.char1 : state.char2;
+        const targetChar = getTargetChar(state.editingVoiceFor);
         targetChar.cvoiceId = '';
         targetChar.cvoiceName = '';
         updateVoiceButtons();
@@ -715,7 +948,7 @@
 
       // === MODAL MICROSOFT (ANTÔNIO E FERNANDA) ===
       function renderMsVoices() {
-        const targetChar = state.editingVoiceFor === 1 ? state.char1 : state.char2;
+        const targetChar = getTargetChar(state.editingVoiceFor);
         msVoicesList.innerHTML = '';
 
         for (const v of MS_VOICES) {
@@ -746,9 +979,10 @@
         }
       }
 
-      function openMsModal(charNum) {
-        state.editingVoiceFor = charNum;
-        msModalTitle.textContent = `🗣️🫠 Vozes Microsoft — Personagem ${charNum}`;
+      function openMsModal(target) {
+        state.editingVoiceFor = target;
+        const label = target === 'solo' ? 'IA (Solo)' : `Personagem ${target}`;
+        msModalTitle.textContent = `🗣️🫠 Vozes Microsoft — ${label}`;
         renderMsVoices();
         msModal.classList.remove('hidden');
         msModal.classList.add('flex');
@@ -761,10 +995,11 @@
 
       msBtn1.addEventListener('click', () => openMsModal(1));
       msBtn2.addEventListener('click', () => openMsModal(2));
+      soloMsBtn.addEventListener('click', () => openMsModal('solo'));
       msModalClose.addEventListener('click', closeMsModal);
       msDoneBtn.addEventListener('click', closeMsModal);
       msClearBtn.addEventListener('click', () => {
-        const targetChar = state.editingVoiceFor === 1 ? state.char1 : state.char2;
+        const targetChar = getTargetChar(state.editingVoiceFor);
         targetChar.msVoiceId = '';
         targetChar.msVoiceName = '';
         updateVoiceButtons();
@@ -772,7 +1007,7 @@
         closeMsModal();
       });
 
-      // === ÁUDIO NO PALCO ===
+      // === ÁUDIO COMPARTILHADO ===
       function stopCurrentPlayback() {
         if (state.currentAudio) {
           state.currentAudio.pause();
@@ -844,9 +1079,13 @@
         return pool[0];
       }
 
+      function isActiveSession() {
+        return state.running || state.solo.active;
+      }
+
       function speakWithBrowser(text, gender) {
         return new Promise((resolve) => {
-          if (!state.running || !('speechSynthesis' in window)) return resolve();
+          if (!isActiveSession() || !('speechSynthesis' in window)) return resolve();
           try {
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(text);
@@ -876,7 +1115,7 @@
       }
 
       async function playAudioBlob(blob) {
-        if (!state.running) return;
+        if (!isActiveSession()) return;
         const url = URL.createObjectURL(blob);
         state.currentAudioUrl = url;
         const audio = new Audio(url);
@@ -967,15 +1206,16 @@
         await playAudioBlob(blob);
       }
 
-      async function speakText(text, charObj) {
-        if (!state.running) return;
+      async function speakText(text, charObj, skipMuteDelay = false) {
+        if (!isActiveSession()) return;
 
         if (!charObj.audioOn) {
+          if (skipMuteDelay) return;
           const delayMs = Math.min(4500, Math.max(1800, text.length * 38));
           await new Promise((resolve) => {
             const timer = setTimeout(resolve, delayMs);
             const checkStop = setInterval(() => {
-              if (!state.running) {
+              if (!isActiveSession()) {
                 clearTimeout(timer);
                 clearInterval(checkStop);
                 resolve();
@@ -990,7 +1230,7 @@
             await speakWithCvoice(text, charObj.cvoiceId);
             return;
           } catch (err) {
-            if (err.name === 'AbortError' || !state.running) return;
+            if (err.name === 'AbortError' || !isActiveSession()) return;
             showToast(`CVoice falhou (${err.message}). Usando voz do navegador.`);
           }
         }
@@ -1000,7 +1240,7 @@
             await speakWithMicrosoft(text, charObj.msVoiceId);
             return;
           } catch (err) {
-            if (err.name === 'AbortError' || !state.running) return;
+            if (err.name === 'AbortError' || !isActiveSession()) return;
             showToast(`Voz Microsoft falhou (${err.message}). Usando voz do navegador.`);
           }
         }
@@ -1008,6 +1248,66 @@
         await speakWithBrowser(text, charObj.gender);
       }
 
+      // === CHAMADA GENÉRICA À NVIDIA (TEXTO E MULTIMODAL) ===
+      async function fetchNvidiaChat(messages, useVisionModel = false) {
+        state.abortController = new AbortController();
+        let res = null;
+        let idx = useVisionModel ? 0 : activeModelIndex;
+        const modelList = useVisionModel ? [NVIDIA_VISION_MODEL] : NVIDIA_MODELS;
+
+        while (idx < modelList.length) {
+          const reqInit = {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${state.apiKey}`
+            },
+            body: JSON.stringify({
+              model: modelList[idx],
+              messages,
+              temperature: 0.85,
+              max_tokens: 1024,
+              chat_template_kwargs: { enable_thinking: false }
+            }),
+            signal: state.abortController.signal
+          };
+
+          res = await fetch('/api/chat', reqInit);
+          if (res.status === 404 || res.status === 405) {
+            res = await fetch(NVIDIA_ENDPOINT, reqInit);
+          }
+
+          if ((res.status === 410 || res.status === 404) && idx < modelList.length - 1) {
+            idx += 1;
+            if (!useVisionModel) activeModelIndex = idx;
+            continue;
+          }
+          break;
+        }
+
+        if (!res.ok) {
+          let errDetail = `Erro ${res.status}`;
+          try {
+            const errJson = await res.json();
+            if (errJson?.error?.message) errDetail = errJson.error.message;
+          } catch (_) {}
+          throw new Error(errDetail);
+        }
+
+        const data = await res.json();
+        let reply = data?.choices?.[0]?.message?.content || '';
+        reply = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+        if (!reply) {
+          if (!useVisionModel && activeModelIndex < NVIDIA_MODELS.length - 1) {
+            activeModelIndex += 1;
+            return fetchNvidiaChat(messages, false);
+          }
+          throw new Error('A API da NVIDIA retornou uma resposta vazia.');
+        }
+        return reply;
+      }
+
+      // === MODO TELA DIVIDIDA (2 PERSONAGENS) ===
       function setSpeakerUI(activeChar, phaseText) {
         const is1 = activeChar === 1;
         dot1.className = is1 ? 'h-3 w-3 rounded-full bg-emerald-400 pulse-ring shrink-0' : 'h-3 w-3 rounded-full bg-zinc-600 shrink-0';
@@ -1062,57 +1362,7 @@
           }
         }
 
-        state.abortController = new AbortController();
-        let res = null;
-        while (activeModelIndex < NVIDIA_MODELS.length) {
-          const reqInit = {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${state.apiKey}`
-            },
-            body: JSON.stringify({
-              model: NVIDIA_MODELS[activeModelIndex],
-              messages,
-              temperature: 0.85,
-              max_tokens: 1024,
-              chat_template_kwargs: { enable_thinking: false }
-            }),
-            signal: state.abortController.signal
-          };
-
-          res = await fetch('/api/chat', reqInit);
-          if (res.status === 404 || res.status === 405) {
-            res = await fetch(NVIDIA_ENDPOINT, reqInit);
-          }
-
-          if ((res.status === 410 || res.status === 404) && activeModelIndex < NVIDIA_MODELS.length - 1) {
-            activeModelIndex += 1;
-            continue;
-          }
-          break;
-        }
-
-        if (!res.ok) {
-          let errDetail = `Erro ${res.status}`;
-          try {
-            const errJson = await res.json();
-            if (errJson?.error?.message) errDetail = errJson.error.message;
-          } catch (_) {}
-          throw new Error(errDetail);
-        }
-
-        const data = await res.json();
-        let reply = data?.choices?.[0]?.message?.content || '';
-        reply = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-        if (!reply) {
-          if (activeModelIndex < NVIDIA_MODELS.length - 1) {
-            activeModelIndex += 1;
-            return callNvidia(speakerNum);
-          }
-          throw new Error('A API da NVIDIA retornou uma resposta vazia.');
-        }
-        return reply;
+        return fetchNvidiaChat(messages, false);
       }
 
       async function runLoop() {
@@ -1130,7 +1380,7 @@
             appendMessage(current, reply);
 
             setSpeakerUI(current, currentChar.audioOn ? '🗣️ Falando...' : '🔇 Falando (áudio mudo)...');
-            await speakText(reply, currentChar);
+            await speakText(reply, currentChar, false);
 
             if (!state.running) break;
             state.turn = current === 1 ? 2 : 1;
@@ -1250,6 +1500,371 @@
         stopAll(false);
         stoppedBar.classList.add('hidden');
         stageView.classList.add('hidden');
+        setupView.classList.remove('hidden');
+      });
+
+      // === MODO SOLO 1-PARA-1 (1️⃣🎤✅) ===
+      function closeSoloModal() {
+        soloSetupModal.classList.add('hidden');
+        soloSetupModal.classList.remove('flex');
+      }
+
+      soloEntryBtn.addEventListener('click', () => {
+        hideToast();
+        const key = keyInput.value.trim();
+        if (!key) {
+          showToast('Digite a sua Chave API NVIDIA antes de entrar no modo 1️⃣🎤✅.');
+          keyInput.focus();
+          return;
+        }
+        state.apiKey = key;
+        try {
+          localStorage.setItem('nvidia_api_key', key);
+        } catch (_) {}
+
+        updateVoiceButtons();
+        soloSetupModal.classList.remove('hidden');
+        soloSetupModal.classList.add('flex');
+      });
+
+      soloModalClose.addEventListener('click', closeSoloModal);
+
+      function renderSoloAudioBtn() {
+        if (state.solo.char.audioOn) {
+          soloAudioToggle.className = 'inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer';
+          soloAudioToggle.innerHTML = '<span>🔊</span><span>Áudio</span>';
+        } else {
+          soloAudioToggle.className = 'inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-400 hover:bg-zinc-700 transition cursor-pointer';
+          soloAudioToggle.innerHTML = '<span>🔇</span><span>Mudo</span>';
+        }
+      }
+
+      soloAudioToggle.addEventListener('click', () => {
+        state.solo.char.audioOn = !state.solo.char.audioOn;
+        renderSoloAudioBtn();
+        if (!state.solo.char.audioOn) stopCurrentPlayback();
+      });
+
+      function renderSoloAttachments() {
+        soloAttachmentsBar.innerHTML = '';
+        if (!state.solo.attachments.length) {
+          soloAttachmentsBar.classList.add('hidden');
+          return;
+        }
+        soloAttachmentsBar.classList.remove('hidden');
+
+        state.solo.attachments.forEach((att, index) => {
+          const chip = document.createElement('div');
+          chip.className = 'inline-flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-xs text-zinc-200';
+          const icon = att.kind === 'image' ? '🖼️' : '📄';
+          chip.innerHTML = `<span>${icon}</span><span class="truncate max-w-[160px]">${att.name}</span>`;
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'text-zinc-400 hover:text-red-400 font-bold cursor-pointer';
+          rm.textContent = '×';
+          rm.addEventListener('click', () => {
+            state.solo.attachments.splice(index, 1);
+            renderSoloAttachments();
+          });
+          chip.appendChild(rm);
+          soloAttachmentsBar.appendChild(chip);
+        });
+      }
+
+      function appendSoloMessage(role, text, attachments = []) {
+        const placeholder = soloFeed.querySelector('p.italic');
+        if (placeholder) placeholder.remove();
+
+        const wrap = document.createElement('div');
+        wrap.className = role === 'user' ? 'flex justify-end' : 'flex justify-start';
+
+        const bubble = document.createElement('div');
+        bubble.className =
+          role === 'user'
+            ? 'max-w-[85%] sm:max-w-[75%] rounded-2xl border border-sky-500/30 bg-sky-500/15 px-4 py-3 text-sm sm:text-base text-zinc-100 space-y-2'
+            : 'max-w-[85%] sm:max-w-[75%] rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm sm:text-base text-zinc-100 space-y-2';
+
+        if (attachments.length) {
+          const attRow = document.createElement('div');
+          attRow.className = 'flex flex-wrap gap-2';
+          for (const att of attachments) {
+            if (att.kind === 'image' && att.dataUrl) {
+              const img = document.createElement('img');
+              img.src = att.dataUrl;
+              img.alt = att.name;
+              img.className = 'max-h-40 max-w-full rounded-lg border border-zinc-700 object-contain';
+              attRow.appendChild(img);
+            } else {
+              const tag = document.createElement('span');
+              tag.className = 'inline-flex items-center gap-1 rounded-md bg-zinc-900/80 border border-zinc-700 px-2 py-0.5 text-xs text-zinc-300';
+              tag.textContent = `📄 ${att.name}`;
+              attRow.appendChild(tag);
+            }
+          }
+          bubble.appendChild(attRow);
+        }
+
+        if (text) {
+          const p = document.createElement('p');
+          p.className = 'whitespace-pre-wrap leading-relaxed';
+          p.textContent = text;
+          bubble.appendChild(p);
+        }
+
+        wrap.appendChild(bubble);
+        soloFeed.appendChild(wrap);
+        soloFeed.scrollTop = soloFeed.scrollHeight;
+      }
+
+      function stopSoloRecognition() {
+        state.solo.micListening = false;
+        if (state.solo.recognition) {
+          try { state.solo.recognition.onend = null; state.solo.recognition.stop(); } catch (_) {}
+          state.solo.recognition = null;
+        }
+        soloMicBtn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 px-6 py-2.5 text-sm font-bold text-zinc-100 transition cursor-pointer';
+        soloMicLabel.textContent = 'Toque para falar';
+      }
+
+      function startSoloRecognition() {
+        if (!state.solo.active || state.solo.busy || state.solo.inputMode !== 'voice') return;
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          showToast('Seu navegador não suporta microfone por voz aqui. Usando modo teclado ⌨️.');
+          setSoloInputMode('text');
+          return;
+        }
+
+        stopSoloRecognition();
+        const rec = new SpeechRec();
+        rec.lang = 'pt-BR';
+        rec.interimResults = false;
+        rec.continuous = false;
+        state.solo.recognition = rec;
+        state.solo.micListening = true;
+
+        soloMicBtn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-6 py-2.5 text-sm font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 transition cursor-pointer';
+        soloMicLabel.textContent = '🎙️ Ouvindo você... (toque para pausar)';
+        soloStatus.textContent = '🎙️ Microfone real ativo — pode falar';
+
+        rec.onresult = (event) => {
+          const transcript = Array.from(event.results)
+            .map((r) => r[0]?.transcript || '')
+            .join(' ')
+            .trim();
+          stopSoloRecognition();
+          if (transcript) {
+            sendSoloTurn(transcript);
+          }
+        };
+
+        rec.onerror = (event) => {
+          stopSoloRecognition();
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            showToast('Permissão de microfone negada. Você pode falar liberando o microfone ou usar o teclado ⌨️.');
+            soloStatus.textContent = 'Microfone bloqueado — use ⌨️ para digitar';
+          } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
+            soloStatus.textContent = 'Toque em 🎤 para falar novamente';
+          }
+        };
+
+        rec.onend = () => {
+          if (state.solo.micListening && state.solo.active && !state.solo.busy && state.solo.inputMode === 'voice') {
+            // Reinicia escuta se terminou sem fala (no-speech)
+            setTimeout(() => {
+              if (state.solo.micListening && state.solo.active && !state.solo.busy) {
+                try { rec.start(); } catch (_) {}
+              }
+            }, 250);
+          }
+        };
+
+        try {
+          rec.start();
+        } catch (_) {
+          stopSoloRecognition();
+        }
+      }
+
+      function setSoloInputMode(mode) {
+        state.solo.inputMode = mode;
+        if (mode === 'text') {
+          stopSoloRecognition();
+          soloVoiceControls.classList.add('hidden');
+          soloTextForm.classList.remove('hidden');
+          soloModeToggle.textContent = '🎤';
+          soloModeToggle.title = 'Voltar para voz';
+          soloStatus.textContent = '⌨️ Modo texto ativo';
+          soloTextInput.focus();
+        } else {
+          soloTextForm.classList.add('hidden');
+          soloVoiceControls.classList.remove('hidden');
+          soloModeToggle.textContent = '⌨️';
+          soloModeToggle.title = 'Trocar para teclado';
+          startSoloRecognition();
+        }
+      }
+
+      soloModeToggle.addEventListener('click', () => {
+        setSoloInputMode(state.solo.inputMode === 'voice' ? 'text' : 'voice');
+      });
+
+      soloMicBtn.addEventListener('click', () => {
+        if (state.solo.busy) return;
+        if (state.solo.micListening) {
+          stopSoloRecognition();
+          soloStatus.textContent = 'Microfone pausado';
+        } else {
+          startSoloRecognition();
+        }
+      });
+
+      soloAttachBtn.addEventListener('click', () => {
+        soloFileInput.click();
+      });
+
+      soloFileInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const file of files) {
+          if (file.type.startsWith('image/')) {
+            if (file.size > 4 * 1024 * 1024) {
+              showToast(`A imagem "${file.name}" passa de 4 MB.`);
+              continue;
+            }
+            const dataUrl = await new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.readAsDataURL(file);
+            });
+            state.solo.attachments.push({ name: file.name, kind: 'image', dataUrl });
+          } else {
+            if (file.size > 512 * 1024) {
+              showToast(`O arquivo "${file.name}" é muito grande (máx. 512 KB para texto).`);
+              continue;
+            }
+            const textContent = await file.text();
+            state.solo.attachments.push({ name: file.name, kind: 'text', textContent });
+          }
+        }
+        soloFileInput.value = '';
+        renderSoloAttachments();
+      });
+
+      async function sendSoloTurn(userText) {
+        if (!state.solo.active || state.solo.busy) return;
+        const cleanText = String(userText || '').trim();
+        const currentAtts = state.solo.attachments.slice();
+        if (!cleanText && !currentAtts.length) return;
+
+        state.solo.busy = true;
+        stopSoloRecognition();
+        state.solo.attachments = [];
+        renderSoloAttachments();
+
+        appendSoloMessage('user', cleanText, currentAtts);
+
+        // Monta conteúdo compatível com NVIDIA (multimodal se tiver imagem)
+        let textPart = cleanText || 'Analise os arquivos enviados.';
+        const textFiles = currentAtts.filter((a) => a.kind === 'text');
+        if (textFiles.length) {
+          textPart += '\n\n' + textFiles
+            .map((f) => `--- Arquivo: ${f.name} ---\n${f.textContent.slice(0, 12000)}`)
+            .join('\n\n');
+        }
+
+        const imageFiles = currentAtts.filter((a) => a.kind === 'image');
+        let userContent = textPart;
+        const hasImages = imageFiles.length > 0;
+        if (hasImages) {
+          userContent = [{ type: 'text', text: textPart }];
+          for (const img of imageFiles) {
+            userContent.push({ type: 'image_url', image_url: { url: img.dataUrl } });
+          }
+        }
+
+        state.solo.history.push({ role: 'user', content: userContent });
+
+        const personaDesc = state.solo.char.persona
+          ? `Sua personalidade: ${state.solo.char.persona}`
+          : 'Você é uma IA prestativa, natural e direta.';
+        const systemPrompt = [
+          `Você está conversando diretamente com o usuário em português do Brasil.`,
+          personaDesc,
+          `Responda de forma clara e natural (2 a 4 frases curtas no modo conversa, sem asteriscos de narração).`
+        ].join('\n');
+
+        const recent = state.solo.history.slice(-12);
+        const messages = [{ role: 'system', content: systemPrompt }, ...recent];
+
+        soloStatus.textContent = '💭 Pensando...';
+
+        try {
+          const reply = await fetchNvidiaChat(messages, hasImages);
+          if (!state.solo.active) return;
+
+          state.solo.history.push({ role: 'assistant', content: reply });
+          appendSoloMessage('assistant', reply);
+
+          soloStatus.textContent = state.solo.char.audioOn ? '🗣️ Falando...' : '🔇 Respondido (áudio mudo)';
+          await speakText(reply, state.solo.char, true);
+        } catch (err) {
+          if (err.name !== 'AbortError' && state.solo.active) {
+            showToast(`Erro na conversa: ${err.message}`);
+          }
+        } finally {
+          state.solo.busy = false;
+          if (state.solo.active && state.solo.inputMode === 'voice') {
+            startSoloRecognition();
+          } else if (state.solo.active) {
+            soloStatus.textContent = '⌨️ Modo texto ativo';
+          }
+        }
+      }
+
+      soloTextForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const txt = soloTextInput.value.trim();
+        if (!txt && !state.solo.attachments.length) return;
+        soloTextInput.value = '';
+        sendSoloTurn(txt);
+      });
+
+      function enterSoloMode(usePersona) {
+        state.solo.char.persona = usePersona ? soloPersonaInput.value.trim() : '';
+        state.solo.char.gender = getSelectedGender(soloGenderChecks);
+        state.solo.history = [];
+        state.solo.attachments = [];
+        state.solo.busy = false;
+        state.solo.active = true;
+
+        soloHeaderTitle.textContent = state.solo.char.persona
+          ? 'Conversa com IA (Personalizada)'
+          : 'Conversa com IA';
+        soloFeed.innerHTML = '<p class="text-sm text-zinc-500 italic text-center pt-6">Pode falar no microfone ou apertar ⌨️ para digitar. Use 📎 para enviar imagens ou arquivos compatíveis com a NVIDIA.</p>';
+        renderSoloAttachments();
+        renderSoloAudioBtn();
+
+        closeSoloModal();
+        setupView.classList.add('hidden');
+        soloView.classList.remove('hidden');
+
+        // Inicia no modo microfone real apenas após o usuário confirmar
+        setSoloInputMode('voice');
+      }
+
+      soloSkipBtn.addEventListener('click', () => enterSoloMode(false));
+      soloStartBtn.addEventListener('click', () => enterSoloMode(true));
+
+      soloExitBtn.addEventListener('click', () => {
+        state.solo.active = false;
+        state.solo.busy = false;
+        stopSoloRecognition();
+        if (state.abortController) {
+          state.abortController.abort();
+          state.abortController = null;
+        }
+        stopCurrentPlayback();
+        soloView.classList.add('hidden');
         setupView.classList.remove('hidden');
       });
     })();
