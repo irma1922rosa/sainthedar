@@ -135,7 +135,7 @@
         <!-- Botão Iniciar ▶️ -->
         <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p class="text-xs text-zinc-500">
-            Modelo padrão: <code class="text-zinc-300">meta/llama-3.3-70b-instruct</code>
+            Modelo padrão: <code class="text-zinc-300">nvidia/nemotron-3.5-lightning-30b-a3b</code>
           </p>
           <button
             id="start-btn"
@@ -243,7 +243,8 @@
   <script>
     (() => {
       const NVIDIA_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
-      const NVIDIA_MODEL = 'meta/llama-3.3-70b-instruct';
+      const NVIDIA_MODELS = ['nvidia/nemotron-3.5-lightning-30b-a3b', 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'nvidia/nemotron-3-ultra-550b-a55b', 'openai/gpt-oss-120b'];
+      let activeModelIndex = 0;
 
       const state = {
         apiKey: '',
@@ -491,24 +492,33 @@
         }
 
         state.abortController = new AbortController();
-        const reqInit = {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${state.apiKey}`
-          },
-          body: JSON.stringify({
-            model: NVIDIA_MODEL,
-            messages,
-            temperature: 0.85,
-            max_tokens: 180
-          }),
-          signal: state.abortController.signal
-        };
+        let res = null;
+        while (activeModelIndex < NVIDIA_MODELS.length) {
+          const reqInit = {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${state.apiKey}`
+            },
+            body: JSON.stringify({
+              model: NVIDIA_MODELS[activeModelIndex],
+              messages,
+              temperature: 0.85,
+              max_tokens: 180
+            }),
+            signal: state.abortController.signal
+          };
 
-        let res = await fetch('/api/chat', reqInit);
-        if (res.status === 404 || res.status === 405) {
-          res = await fetch(NVIDIA_ENDPOINT, reqInit);
+          res = await fetch('/api/chat', reqInit);
+          if (res.status === 404 || res.status === 405) {
+            res = await fetch(NVIDIA_ENDPOINT, reqInit);
+          }
+
+          if ((res.status === 410 || res.status === 404) && activeModelIndex < NVIDIA_MODELS.length - 1) {
+            activeModelIndex += 1;
+            continue;
+          }
+          break;
         }
 
         if (!res.ok) {
@@ -550,10 +560,7 @@
           } catch (err) {
             if (err.name === 'AbortError' || !state.running) break;
             stopAll(false);
-            showToast(
-              `Falha ao chamar a API NVIDIA: ${err.message}. ` +
-              `Se você estiver rodando direto no navegador sem proxy na Cloudflare, a API da NVIDIA pode bloquear chamadas diretas do navegador.`
-            );
+            showToast(`Falha ao chamar a API NVIDIA: ${err.message}`);
             break;
           }
         }
