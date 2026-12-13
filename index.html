@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duelo de Personagens — NVIDIA AI</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+    .pulse-ring {
+      animation: pulseRing 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.08); }
+    }
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(161, 161, 170, 0.25);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30">
+
+  <!-- Toast de aviso/erro -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[90%] rounded-xl border border-red-500/40 bg-zinc-900/95 px-4 py-3 text-sm text-red-200 shadow-2xl backdrop-blur">
+    <div class="flex items-start justify-between gap-3">
+      <p id="toast-msg" class="leading-snug"></p>
+      <button id="toast-close" type="button" class="text-zinc-400 hover:text-zinc-100 text-base leading-none">&times;</button>
+    </div>
+  </div>
+
+  <!-- TELA 1: CONFIGURAÇÃO -->
+  <main id="setup-view" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-2xl rounded-2xl border border-zinc-800 bg-zinc-900/80 p-5 sm:p-8 shadow-2xl backdrop-blur">
+      <div class="mb-6 flex items-center justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/20">
+            NVIDIA NIM API
+          </span>
+          <h1 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            Conversa Infinita de Personagens
+          </h1>
+          <p class="mt-1 text-sm text-zinc-400">
+            Configure a chave e as duas personalidades para iniciar o diálogo em tela dividida.
+          </p>
+        </div>
+      </div>
+
+      <form id="setup-form" class="space-y-5" novalidate>
+        <!-- Chave NVIDIA -->
+        <div>
+          <label for="nvidia-key" class="block text-sm font-medium text-zinc-200 mb-1.5">
+            Chave API NVIDIA
+          </label>
+          <div class="relative flex items-center">
+            <input
+              id="nvidia-key"
+              type="password"
+              autocomplete="off"
+              placeholder="nvapi-..."
+              class="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-2.5 pr-20 text-sm text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+            <button
+              id="toggle-key-vis"
+              type="button"
+              class="absolute right-2 rounded-lg px-2.5 py-1 text-xs font-medium text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 transition"
+            >
+              Mostrar
+            </button>
+          </div>
+        </div>
+
+        <!-- Personagem 1 -->
+        <div class="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
+          <label for="persona-1" class="block text-sm font-semibold text-emerald-400">
+            Personalidade do(a) personagem 1
+          </label>
+          <textarea
+            id="persona-1"
+            rows="3"
+            placeholder="Ex: Um detetive cético e sarcástico dos anos 40 que desconfia de tudo..."
+            class="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 resize-none"
+          ></textarea>
+          <div class="flex flex-wrap items-center gap-4 pt-1">
+            <span class="text-xs font-medium text-zinc-400">Voz / Gênero:</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm text-zinc-200">
+              <input type="checkbox" name="gender-1" value="homem" class="gender-check-1 h-4 w-4 rounded border-zinc-600 bg-zinc-900 text-emerald-500 focus:ring-emerald-500" checked />
+              <span>Homem</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm text-zinc-200">
+              <input type="checkbox" name="gender-1" value="mulher" class="gender-check-1 h-4 w-4 rounded border-zinc-600 bg-zinc-900 text-emerald-500 focus:ring-emerald-500" />
+              <span>Mulher</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Personagem 2 -->
+        <div class="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
+          <label for="persona-2" class="block text-sm font-semibold text-sky-400">
+            Personalidade do(a) personagem 2
+          </label>
+          <textarea
+            id="persona-2"
+            rows="3"
+            placeholder="Ex: Uma viajante do tempo otimista e exagerada que tenta convencer todo mundo de teorias malucas..."
+            class="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20 resize-none"
+          ></textarea>
+          <div class="flex flex-wrap items-center gap-4 pt-1">
+            <span class="text-xs font-medium text-zinc-400">Voz / Gênero:</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm text-zinc-200">
+              <input type="checkbox" name="gender-2" value="homem" class="gender-check-2 h-4 w-4 rounded border-zinc-600 bg-zinc-900 text-sky-500 focus:ring-sky-500" />
+              <span>Homem</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm text-zinc-200">
+              <input type="checkbox" name="gender-2" value="mulher" class="gender-check-2 h-4 w-4 rounded border-zinc-600 bg-zinc-900 text-sky-500 focus:ring-sky-500" checked />
+              <span>Mulher</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Botão Iniciar ▶️ -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p class="text-xs text-zinc-500">
+            Modelo padrão: <code class="text-zinc-300">meta/llama-3.3-70b-instruct</code>
+          </p>
+          <button
+            id="start-btn"
+            type="submit"
+            title="Iniciar conversa"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] px-8 py-3 text-lg font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+          >
+            <span aria-hidden="true">▶️</span>
+            <span class="text-sm font-bold uppercase tracking-wide">Iniciar</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- TELA 2: TELA DIVIDIDA (EM CIMA PERSONAGEM 1 / TRAÇO NO MEIO / EM BAIXO PERSONAGEM 2) -->
+  <section id="stage-view" class="hidden h-screen w-screen flex flex-col overflow-hidden bg-zinc-950">
+
+    <!-- METADE SUPERIOR: PERSONAGEM 1 -->
+    <div id="panel-1" class="flex-1 min-h-0 flex flex-col bg-gradient-to-b from-emerald-950/30 to-zinc-950 px-4 sm:px-8 py-4 transition-colors duration-300">
+      <!-- Cabeçalho Personagem 1 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800/70">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="dot-1" class="h-3 w-3 rounded-full bg-zinc-600 shrink-0"></span>
+          <h2 class="text-sm sm:text-base font-bold text-emerald-400 truncate">Personagem 1</h2>
+          <span id="badge-gender-1" class="rounded-md bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-300">Homem</span>
+          <span id="status-1" class="rounded-full bg-zinc-900 border border-zinc-800 px-2.5 py-0.5 text-xs text-zinc-400">
+            🎙️ Microfone ativo
+          </span>
+        </div>
+
+        <button
+          id="audio-toggle-1"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer"
+        >
+          <span>🔊</span>
+          <span>Áudio ativo</span>
+        </button>
+      </div>
+
+      <!-- Conteúdo de falas Personagem 1 -->
+      <div id="feed-1" class="flex-1 min-h-0 overflow-y-auto chat-scroll py-3 space-y-2.5">
+        <p class="text-sm text-zinc-500 italic">Aguardando primeira fala...</p>
+      </div>
+    </div>
+
+    <!-- TRAÇO NO MEIO -->
+    <div class="relative shrink-0 h-1 w-full bg-zinc-700 shadow-[0_0_12px_rgba(255,255,255,0.12)]">
+      <div class="absolute inset-x-0 top-0 h-full bg-gradient-to-r from-emerald-500 via-zinc-300 to-sky-500 opacity-80"></div>
+    </div>
+
+    <!-- METADE INFERIOR: PERSONAGEM 2 -->
+    <div id="panel-2" class="flex-1 min-h-0 flex flex-col bg-gradient-to-t from-sky-950/30 to-zinc-950 px-4 sm:px-8 py-4 pb-16 sm:pb-16 transition-colors duration-300">
+      <!-- Cabeçalho Personagem 2 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800/70">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="dot-2" class="h-3 w-3 rounded-full bg-zinc-600 shrink-0"></span>
+          <h2 class="text-sm sm:text-base font-bold text-sky-400 truncate">Personagem 2</h2>
+          <span id="badge-gender-2" class="rounded-md bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-300">Mulher</span>
+          <span id="status-2" class="rounded-full bg-zinc-900 border border-zinc-800 px-2.5 py-0.5 text-xs text-zinc-400">
+            🎙️ Microfone ativo
+          </span>
+        </div>
+
+        <button
+          id="audio-toggle-2"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-300 hover:bg-sky-500/25 transition cursor-pointer"
+        >
+          <span>🔊</span>
+          <span>Áudio ativo</span>
+        </button>
+      </div>
+
+      <!-- Conteúdo de falas Personagem 2 -->
+      <div id="feed-2" class="flex-1 min-h-0 overflow-y-auto chat-scroll py-3 space-y-2.5">
+        <p class="text-sm text-zinc-500 italic">Ouvindo Personagem 1...</p>
+      </div>
+    </div>
+
+    <!-- Barra discreta de ações pós-parada (visível só quando parado) -->
+    <div id="stopped-bar" class="hidden fixed bottom-5 left-5 z-40 flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/95 px-3 py-2 shadow-xl backdrop-blur">
+      <span class="text-xs font-medium text-zinc-300">Conversa parada</span>
+      <button id="resume-btn" type="button" class="rounded-lg bg-emerald-500 hover:bg-emerald-400 px-3 py-1 text-xs font-bold text-zinc-950 transition cursor-pointer">
+        ▶️ Retomar
+      </button>
+      <button id="edit-btn" type="button" class="rounded-lg bg-zinc-800 hover:bg-zinc-700 px-3 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer">
+        Editar
+      </button>
+    </div>
+
+    <!-- BOTÃO 🛑 NO CANTO INFERIOR DIREITO -->
+    <button
+      id="stop-btn"
+      type="button"
+      title="Parar tudo"
+      aria-label="Parar tudo"
+      class="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full border border-red-500/50 bg-red-600/20 hover:bg-red-600/35 active:scale-95 text-2xl shadow-2xl backdrop-blur transition cursor-pointer"
+    >
+      🛑
+    </button>
+  </section>
+
+  <script>
+    (() => {
+      const NVIDIA_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
+      const NVIDIA_MODEL = 'meta/llama-3.3-70b-instruct';
+
+      const state = {
+        apiKey: '',
+        running: false,
+        abortController: null,
+        history: [], // { speaker: 1 | 2, text: string }
+        char1: { persona: '', gender: 'homem', audioOn: true },
+        char2: { persona: '', gender: 'mulher', audioOn: true },
+        turn: 1
+      };
+
+      const setupView = document.getElementById('setup-view');
+      const stageView = document.getElementById('stage-view');
+      const setupForm = document.getElementById('setup-form');
+      const keyInput = document.getElementById('nvidia-key');
+      const toggleKeyVis = document.getElementById('toggle-key-vis');
+      const persona1Input = document.getElementById('persona-1');
+      const persona2Input = document.getElementById('persona-2');
+      const genderChecks1 = document.querySelectorAll('.gender-check-1');
+      const genderChecks2 = document.querySelectorAll('.gender-check-2');
+
+      const dot1 = document.getElementById('dot-1');
+      const dot2 = document.getElementById('dot-2');
+      const status1 = document.getElementById('status-1');
+      const status2 = document.getElementById('status-2');
+      const badgeGender1 = document.getElementById('badge-gender-1');
+      const badgeGender2 = document.getElementById('badge-gender-2');
+      const audioToggle1 = document.getElementById('audio-toggle-1');
+      const audioToggle2 = document.getElementById('audio-toggle-2');
+      const feed1 = document.getElementById('feed-1');
+      const feed2 = document.getElementById('feed-2');
+
+      const stopBtn = document.getElementById('stop-btn');
+      const stoppedBar = document.getElementById('stopped-bar');
+      const resumeBtn = document.getElementById('resume-btn');
+      const editBtn = document.getElementById('edit-btn');
+
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      const toastClose = document.getElementById('toast-close');
+
+      function showToast(msg) {
+        toastMsg.textContent = msg;
+        toast.classList.remove('hidden');
+      }
+
+      function hideToast() {
+        toast.classList.add('hidden');
+      }
+
+      toastClose.addEventListener('click', hideToast);
+
+      try {
+        const savedKey = localStorage.getItem('nvidia_api_key');
+        if (savedKey) keyInput.value = savedKey;
+      } catch (_) {}
+
+      toggleKeyVis.addEventListener('click', () => {
+        const isPass = keyInput.type === 'password';
+        keyInput.type = isPass ? 'text' : 'password';
+        toggleKeyVis.textContent = isPass ? 'Ocultar' : 'Mostrar';
+      });
+
+      function bindExclusiveCheckboxes(nodeList) {
+        nodeList.forEach((cb) => {
+          cb.addEventListener('change', () => {
+            if (cb.checked) {
+              nodeList.forEach((other) => {
+                if (other !== cb) other.checked = false;
+              });
+            } else {
+              const anyChecked = Array.from(nodeList).some((el) => el.checked);
+              if (!anyChecked) cb.checked = true;
+            }
+          });
+        });
+      }
+      bindExclusiveCheckboxes(genderChecks1);
+      bindExclusiveCheckboxes(genderChecks2);
+
+      function getSelectedGender(nodeList) {
+        const checked = Array.from(nodeList).find((el) => el.checked);
+        return checked ? checked.value : 'homem';
+      }
+
+      function renderAudioButton(charNum) {
+        const isChar1 = charNum === 1;
+        const btn = isChar1 ? audioToggle1 : audioToggle2;
+        const audioOn = isChar1 ? state.char1.audioOn : state.char2.audioOn;
+        const accent = isChar1 ? 'emerald' : 'sky';
+
+        if (audioOn) {
+          btn.className = `inline-flex items-center gap-1.5 rounded-lg border border-${accent}-500/40 bg-${accent}-500/15 px-3 py-1.5 text-xs font-semibold text-${accent}-300 hover:bg-${accent}-500/25 transition cursor-pointer`;
+          btn.innerHTML = '<span>🔊</span><span>Áudio ativo</span>';
+        } else {
+          btn.className = 'inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800/80 px-3 py-1.5 text-xs font-semibold text-zinc-400 hover:bg-zinc-800 transition cursor-pointer';
+          btn.innerHTML = '<span>🔇</span><span>Áudio mudo (mic ativo)</span>';
+        }
+      }
+
+      audioToggle1.addEventListener('click', () => {
+        state.char1.audioOn = !state.char1.audioOn;
+        renderAudioButton(1);
+        if (!state.char1.audioOn && state.turn === 1 && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      });
+
+      audioToggle2.addEventListener('click', () => {
+        state.char2.audioOn = !state.char2.audioOn;
+        renderAudioButton(2);
+        if (!state.char2.audioOn && state.turn === 2 && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      });
+
+      let availableVoices = [];
+      function loadVoices() {
+        if ('speechSynthesis' in window) {
+          availableVoices = window.speechSynthesis.getVoices();
+        }
+      }
+      loadVoices();
+      if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+
+      function pickVoice(gender) {
+        if (!availableVoices.length) loadVoices();
+        const ptVoices = availableVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
+        const pool = ptVoices.length ? ptVoices : availableVoices;
+        if (!pool.length) return null;
+
+        const femaleHints = ['female', 'mulher', 'feminina', 'maria', 'francisca', 'raquel', 'helena', 'luciana', 'vitoria', 'thalita', 'google português'];
+        const maleHints = ['male', 'homem', 'masculino', 'daniel', 'antonio', 'ricardo', 'tiago', 'felipe', 'fabio', 'duarte'];
+        const hints = gender === 'mulher' ? femaleHints : maleHints;
+
+        const matched = pool.find((v) => hints.some((h) => v.name.toLowerCase().includes(h)));
+        if (matched) return matched;
+
+        if (pool.length > 1) {
+          return gender === 'mulher' ? pool[0] : pool[1];
+        }
+        return pool[0];
+      }
+
+      function speakText(text, gender, isAudioEnabled) {
+        return new Promise((resolve) => {
+          if (!state.running) return resolve();
+
+          if (!isAudioEnabled || !('speechSynthesis' in window)) {
+            const delayMs = Math.min(4500, Math.max(1800, text.length * 38));
+            const timer = setTimeout(resolve, delayMs);
+            const checkStop = setInterval(() => {
+              if (!state.running) {
+                clearTimeout(timer);
+                clearInterval(checkStop);
+                resolve();
+              }
+            }, 150);
+            return;
+          }
+
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'pt-BR';
+            const voice = pickVoice(gender);
+            if (voice) utter.voice = voice;
+            utter.pitch = gender === 'homem' ? 0.88 : 1.12;
+            utter.rate = 1.03;
+
+            let finished = false;
+            const done = () => {
+              if (!finished) {
+                finished = true;
+                clearTimeout(safetyTimer);
+                resolve();
+              }
+            };
+
+            utter.onend = done;
+            utter.onerror = done;
+
+            const safetyTimer = setTimeout(done, Math.max(8000, text.length * 95));
+            window.speechSynthesis.speak(utter);
+          } catch (_) {
+            setTimeout(resolve, 2200);
+          }
+        });
+      }
+
+      function setSpeakerUI(activeChar, phaseText) {
+        const is1 = activeChar === 1;
+        dot1.className = is1 ? 'h-3 w-3 rounded-full bg-emerald-400 pulse-ring shrink-0' : 'h-3 w-3 rounded-full bg-zinc-600 shrink-0';
+        dot2.className = !is1 ? 'h-3 w-3 rounded-full bg-sky-400 pulse-ring shrink-0' : 'h-3 w-3 rounded-full bg-zinc-600 shrink-0';
+
+        status1.textContent = is1 ? phaseText : '🎙️ Microfone ativo (ouvindo)';
+        status2.textContent = !is1 ? phaseText : '🎙️ Microfone ativo (ouvindo)';
+      }
+
+      function appendMessage(charNum, text) {
+        const feed = charNum === 1 ? feed1 : feed2;
+        const placeholder = feed.querySelector('p.italic');
+        if (placeholder) placeholder.remove();
+
+        const bubble = document.createElement('div');
+        const accentBorder = charNum === 1 ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-sky-500/30 bg-sky-500/10';
+        bubble.className = `rounded-xl border ${accentBorder} px-4 py-3 text-sm sm:text-base text-zinc-100 leading-relaxed shadow-sm`;
+        bubble.textContent = text;
+
+        feed.appendChild(bubble);
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      async function callNvidia(speakerNum) {
+        const selfChar = speakerNum === 1 ? state.char1 : state.char2;
+        const otherLabel = speakerNum === 1 ? 'Personagem 2' : 'Personagem 1';
+
+        const systemPrompt = [
+          `Você é o(a) Personagem ${speakerNum} (${selfChar.gender === 'homem' ? 'homem' : 'mulher'}).`,
+          `Sua personalidade: ${selfChar.persona}`,
+          `Você está em uma conversa ao vivo por voz com o(a) ${otherLabel}.`,
+          `Responda sempre em português do Brasil, de forma natural, expressiva e direta (máximo de 2 a 3 frases curtas por vez, sem asteriscos ou narração de ações).`
+        ].join('\n');
+
+        const recent = state.history.slice(-12);
+        const messages = [{ role: 'system', content: systemPrompt }];
+
+        if (recent.length === 0) {
+          messages.push({
+            role: 'user',
+            content: 'Comece a conversa agora dizendo algo espontâneo de acordo com a sua personalidade.'
+          });
+        } else {
+          for (const item of recent) {
+            messages.push({
+              role: item.speaker === speakerNum ? 'assistant' : 'user',
+              content: item.text
+            });
+          }
+          if (messages[messages.length - 1].role !== 'user') {
+            messages.push({ role: 'user', content: 'Continue a conversa respondendo naturalmente.' });
+          }
+        }
+
+        state.abortController = new AbortController();
+        const reqInit = {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${state.apiKey}`
+          },
+          body: JSON.stringify({
+            model: NVIDIA_MODEL,
+            messages,
+            temperature: 0.85,
+            max_tokens: 180
+          }),
+          signal: state.abortController.signal
+        };
+
+        let res = await fetch('/api/chat', reqInit);
+        if (res.status === 404 || res.status === 405) {
+          res = await fetch(NVIDIA_ENDPOINT, reqInit);
+        }
+
+        if (!res.ok) {
+          let errDetail = `Erro ${res.status}`;
+          try {
+            const errJson = await res.json();
+            if (errJson?.error?.message) errDetail = errJson.error.message;
+          } catch (_) {}
+          throw new Error(errDetail);
+        }
+
+        const data = await res.json();
+        const reply = data?.choices?.[0]?.message?.content?.trim();
+        if (!reply) throw new Error('A API da NVIDIA retornou uma resposta vazia.');
+        return reply;
+      }
+
+      async function runLoop() {
+        while (state.running) {
+          const current = state.turn;
+          const currentChar = current === 1 ? state.char1 : state.char2;
+
+          setSpeakerUI(current, '💭 Pensando...');
+
+          try {
+            const reply = await callNvidia(current);
+            if (!state.running) break;
+
+            state.history.push({ speaker: current, text: reply });
+            appendMessage(current, reply);
+
+            setSpeakerUI(current, currentChar.audioOn ? '🗣️ Falando...' : '🔇 Falando (áudio mudo)...');
+            await speakText(reply, currentChar.gender, currentChar.audioOn);
+
+            if (!state.running) break;
+            state.turn = current === 1 ? 2 : 1;
+
+            await new Promise((r) => setTimeout(r, 700));
+          } catch (err) {
+            if (err.name === 'AbortError' || !state.running) break;
+            stopAll(false);
+            showToast(
+              `Falha ao chamar a API NVIDIA: ${err.message}. ` +
+              `Se você estiver rodando direto no navegador sem proxy na Cloudflare, a API da NVIDIA pode bloquear chamadas diretas do navegador.`
+            );
+            break;
+          }
+        }
+      }
+
+      function stopAll(showStoppedControls = true) {
+        state.running = false;
+        if (state.abortController) {
+          state.abortController.abort();
+          state.abortController = null;
+        }
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        dot1.className = 'h-3 w-3 rounded-full bg-zinc-600 shrink-0';
+        dot2.className = 'h-3 w-3 rounded-full bg-zinc-600 shrink-0';
+        status1.textContent = '⏸️ Parado';
+        status2.textContent = '⏸️ Parado';
+        if (showStoppedControls) {
+          stoppedBar.classList.remove('hidden');
+        }
+      }
+
+      setupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideToast();
+
+        const key = keyInput.value.trim();
+        const p1 = persona1Input.value.trim();
+        const p2 = persona2Input.value.trim();
+
+        if (!key) {
+          showToast('Digite a sua Chave API NVIDIA antes de iniciar.');
+          keyInput.focus();
+          return;
+        }
+        if (!p1) {
+          showToast('Digite a personalidade do(a) personagem 1.');
+          persona1Input.focus();
+          return;
+        }
+        if (!p2) {
+          showToast('Digite a personalidade do(a) personagem 2.');
+          persona2Input.focus();
+          return;
+        }
+
+        try {
+          localStorage.setItem('nvidia_api_key', key);
+        } catch (_) {}
+
+        state.apiKey = key;
+        state.char1.persona = p1;
+        state.char1.gender = getSelectedGender(genderChecks1);
+        state.char2.persona = p2;
+        state.char2.gender = getSelectedGender(genderChecks2);
+        state.history = [];
+        state.turn = 1;
+        state.running = true;
+
+        badgeGender1.textContent = state.char1.gender === 'homem' ? 'Homem' : 'Mulher';
+        badgeGender2.textContent = state.char2.gender === 'homem' ? 'Homem' : 'Mulher';
+        renderAudioButton(1);
+        renderAudioButton(2);
+
+        feed1.innerHTML = '<p class="text-sm text-zinc-500 italic">Iniciando diálogo...</p>';
+        feed2.innerHTML = '<p class="text-sm text-zinc-500 italic">🎙️ Microfone ativo, ouvindo Personagem 1...</p>';
+
+        stoppedBar.classList.add('hidden');
+        setupView.classList.add('hidden');
+        stageView.classList.remove('hidden');
+
+        runLoop();
+      });
+
+      stopBtn.addEventListener('click', () => {
+        stopAll(true);
+      });
+
+      resumeBtn.addEventListener('click', () => {
+        if (state.running) return;
+        hideToast();
+        stoppedBar.classList.add('hidden');
+        state.running = true;
+        runLoop();
+      });
+
+      editBtn.addEventListener('click', () => {
+        stopAll(false);
+        stoppedBar.classList.add('hidden');
+        stageView.classList.add('hidden');
+        setupView.classList.remove('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>
