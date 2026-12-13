@@ -504,7 +504,8 @@
               model: NVIDIA_MODELS[activeModelIndex],
               messages,
               temperature: 0.85,
-              max_tokens: 180
+              max_tokens: 1024,
+              chat_template_kwargs: { enable_thinking: false }
             }),
             signal: state.abortController.signal
           };
@@ -531,8 +532,15 @@
         }
 
         const data = await res.json();
-        const reply = data?.choices?.[0]?.message?.content?.trim();
-        if (!reply) throw new Error('A API da NVIDIA retornou uma resposta vazia.');
+        let reply = data?.choices?.[0]?.message?.content || '';
+        reply = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+        if (!reply) {
+          if (activeModelIndex < NVIDIA_MODELS.length - 1) {
+            activeModelIndex += 1;
+            return callNvidia(speakerNum);
+          }
+          throw new Error('A API da NVIDIA retornou uma resposta vazia.');
+        }
         return reply;
       }
 
