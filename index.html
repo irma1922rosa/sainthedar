@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Duelo de Personagens — NVIDIA AI</title>
+  <title>Duelo de Personagens — NVIDIA AI + CVoice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,10 +36,76 @@
 <body class="min-h-screen bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30">
 
   <!-- Toast de aviso/erro -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[90%] rounded-xl border border-red-500/40 bg-zinc-900/95 px-4 py-3 text-sm text-red-200 shadow-2xl backdrop-blur">
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] hidden max-w-md w-[90%] rounded-xl border border-red-500/40 bg-zinc-900/95 px-4 py-3 text-sm text-red-200 shadow-2xl backdrop-blur">
     <div class="flex items-start justify-between gap-3">
       <p id="toast-msg" class="leading-snug"></p>
       <button id="toast-close" type="button" class="text-zinc-400 hover:text-zinc-100 text-base leading-none">&times;</button>
+    </div>
+  </div>
+
+  <!-- MODAL CVOICE (Chave + Escolha de Voz) -->
+  <div id="cvoice-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-zinc-800 bg-zinc-900 p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h3 id="cvoice-modal-title" class="text-lg font-bold text-white">🗣️ Voz CVoice — Personagem 1</h3>
+          <p class="text-xs text-zinc-400">Opcional: use uma voz do CVoice em vez da voz padrão do navegador.</p>
+        </div>
+        <button id="cvoice-modal-close" type="button" class="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition cursor-pointer">&times;</button>
+      </div>
+
+      <!-- Chave CVoice -->
+      <div>
+        <label for="cvoice-key-input" class="block text-xs font-medium text-zinc-300 mb-1.5">
+          Chave API CVoice
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="cvoice-key-input"
+            type="password"
+            autocomplete="off"
+            placeholder="sk_..."
+            class="flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+          />
+          <button
+            id="cvoice-load-btn"
+            type="button"
+            class="rounded-xl bg-emerald-500 hover:bg-emerald-400 px-4 py-2 text-xs font-bold text-zinc-950 transition cursor-pointer shrink-0"
+          >
+            Carregar vozes
+          </button>
+        </div>
+        <p id="cvoice-status" class="mt-1.5 text-xs text-zinc-400"></p>
+      </div>
+
+      <!-- Busca + Lista de Vozes -->
+      <div id="cvoice-picker-wrap" class="hidden space-y-2.5">
+        <input
+          id="cvoice-search"
+          type="text"
+          placeholder="Buscar voz pelo nome..."
+          class="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+        />
+        <div id="cvoice-voices-list" class="max-h-60 overflow-y-auto chat-scroll space-y-1.5 pr-1"></div>
+      </div>
+
+      <!-- Rodapé do Modal -->
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800">
+        <button
+          id="cvoice-clear-btn"
+          type="button"
+          class="rounded-xl border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 px-3.5 py-2 text-xs font-medium text-zinc-200 transition cursor-pointer"
+        >
+          Usar voz do navegador
+        </button>
+        <button
+          id="cvoice-done-btn"
+          type="button"
+          class="rounded-xl bg-zinc-100 hover:bg-white px-4 py-2 text-xs font-bold text-zinc-950 transition cursor-pointer"
+        >
+          Fechar
+        </button>
+      </div>
     </div>
   </div>
 
@@ -49,7 +115,7 @@
       <div class="mb-6 flex items-center justify-between gap-3">
         <div>
           <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/20">
-            NVIDIA NIM API
+            NVIDIA NIM API + CVoice
           </span>
           <h1 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-white">
             Conversa Infinita de Personagens
@@ -86,9 +152,20 @@
 
         <!-- Personagem 1 -->
         <div class="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
-          <label for="persona-1" class="block text-sm font-semibold text-emerald-400">
-            Personalidade do(a) personagem 1
-          </label>
+          <div class="flex items-center justify-between gap-2">
+            <label for="persona-1" class="block text-sm font-semibold text-emerald-400">
+              Personalidade do(a) personagem 1
+            </label>
+            <button
+              id="cvoice-btn-1"
+              type="button"
+              title="Escolher voz CVoice (opcional)"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer"
+            >
+              <span>🗣️</span>
+              <span id="cvoice-label-1">CVoice</span>
+            </button>
+          </div>
           <textarea
             id="persona-1"
             rows="3"
@@ -110,9 +187,20 @@
 
         <!-- Personagem 2 -->
         <div class="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
-          <label for="persona-2" class="block text-sm font-semibold text-sky-400">
-            Personalidade do(a) personagem 2
-          </label>
+          <div class="flex items-center justify-between gap-2">
+            <label for="persona-2" class="block text-sm font-semibold text-sky-400">
+              Personalidade do(a) personagem 2
+            </label>
+            <button
+              id="cvoice-btn-2"
+              type="button"
+              title="Escolher voz CVoice (opcional)"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition cursor-pointer"
+            >
+              <span>🗣️</span>
+              <span id="cvoice-label-2">CVoice</span>
+            </button>
+          </div>
           <textarea
             id="persona-2"
             rows="3"
@@ -156,12 +244,12 @@
 
     <!-- METADE SUPERIOR: PERSONAGEM 1 -->
     <div id="panel-1" class="flex-1 min-h-0 flex flex-col bg-gradient-to-b from-emerald-950/30 to-zinc-950 px-4 sm:px-8 py-4 transition-colors duration-300">
-      <!-- Cabeçalho Personagem 1 -->
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800/70">
         <div class="flex items-center gap-2.5 min-w-0">
           <span id="dot-1" class="h-3 w-3 rounded-full bg-zinc-600 shrink-0"></span>
           <h2 class="text-sm sm:text-base font-bold text-emerald-400 truncate">Personagem 1</h2>
           <span id="badge-gender-1" class="rounded-md bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-300">Homem</span>
+          <span id="badge-voice-1" class="hidden rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-medium text-emerald-300 truncate max-w-[140px]"></span>
           <span id="status-1" class="rounded-full bg-zinc-900 border border-zinc-800 px-2.5 py-0.5 text-xs text-zinc-400">
             🎙️ Microfone ativo
           </span>
@@ -177,7 +265,6 @@
         </button>
       </div>
 
-      <!-- Conteúdo de falas Personagem 1 -->
       <div id="feed-1" class="flex-1 min-h-0 overflow-y-auto chat-scroll py-3 space-y-2.5">
         <p class="text-sm text-zinc-500 italic">Aguardando primeira fala...</p>
       </div>
@@ -190,12 +277,12 @@
 
     <!-- METADE INFERIOR: PERSONAGEM 2 -->
     <div id="panel-2" class="flex-1 min-h-0 flex flex-col bg-gradient-to-t from-sky-950/30 to-zinc-950 px-4 sm:px-8 py-4 pb-16 sm:pb-16 transition-colors duration-300">
-      <!-- Cabeçalho Personagem 2 -->
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-800/70">
         <div class="flex items-center gap-2.5 min-w-0">
           <span id="dot-2" class="h-3 w-3 rounded-full bg-zinc-600 shrink-0"></span>
           <h2 class="text-sm sm:text-base font-bold text-sky-400 truncate">Personagem 2</h2>
           <span id="badge-gender-2" class="rounded-md bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-300">Mulher</span>
+          <span id="badge-voice-2" class="hidden rounded-md bg-sky-500/15 border border-sky-500/30 px-2 py-0.5 text-[11px] font-medium text-sky-300 truncate max-w-[140px]"></span>
           <span id="status-2" class="rounded-full bg-zinc-900 border border-zinc-800 px-2.5 py-0.5 text-xs text-zinc-400">
             🎙️ Microfone ativo
           </span>
@@ -211,13 +298,12 @@
         </button>
       </div>
 
-      <!-- Conteúdo de falas Personagem 2 -->
       <div id="feed-2" class="flex-1 min-h-0 overflow-y-auto chat-scroll py-3 space-y-2.5">
         <p class="text-sm text-zinc-500 italic">Ouvindo Personagem 1...</p>
       </div>
     </div>
 
-    <!-- Barra discreta de ações pós-parada (visível só quando parado) -->
+    <!-- Barra discreta de ações pós-parada -->
     <div id="stopped-bar" class="hidden fixed bottom-5 left-5 z-40 flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/95 px-3 py-2 shadow-xl backdrop-blur">
       <span class="text-xs font-medium text-zinc-300">Conversa parada</span>
       <button id="resume-btn" type="button" class="rounded-lg bg-emerald-500 hover:bg-emerald-400 px-3 py-1 text-xs font-bold text-zinc-950 transition cursor-pointer">
@@ -243,16 +329,27 @@
   <script>
     (() => {
       const NVIDIA_ENDPOINT = 'https://integrate.api.nvidia.com/v1/chat/completions';
-      const NVIDIA_MODELS = ['nvidia/nemotron-3.5-lightning-30b-a3b', 'nvidia/nemotron-3.5-super-vl-120b-a12b', 'nvidia/nemotron-3-ultra-550b-a55b', 'openai/gpt-oss-120b'];
+      const NVIDIA_MODELS = [
+        'nvidia/nemotron-3.5-lightning-30b-a3b',
+        'nvidia/nemotron-3.5-super-vl-120b-a12b',
+        'nvidia/nemotron-3-ultra-550b-a55b',
+        'openai/gpt-oss-120b'
+      ];
       let activeModelIndex = 0;
 
       const state = {
         apiKey: '',
+        cvoiceKey: '',
+        cvoiceVoices: [],
+        editingVoiceFor: 1,
         running: false,
         abortController: null,
-        history: [], // { speaker: 1 | 2, text: string }
-        char1: { persona: '', gender: 'homem', audioOn: true },
-        char2: { persona: '', gender: 'mulher', audioOn: true },
+        currentAudio: null,
+        currentAudioUrl: null,
+        previewAudio: null,
+        history: [],
+        char1: { persona: '', gender: 'homem', audioOn: true, cvoiceId: '', cvoiceName: '' },
+        char2: { persona: '', gender: 'mulher', audioOn: true, cvoiceId: '', cvoiceName: '' },
         turn: 1
       };
 
@@ -266,12 +363,31 @@
       const genderChecks1 = document.querySelectorAll('.gender-check-1');
       const genderChecks2 = document.querySelectorAll('.gender-check-2');
 
+      const cvoiceBtn1 = document.getElementById('cvoice-btn-1');
+      const cvoiceBtn2 = document.getElementById('cvoice-btn-2');
+      const cvoiceLabel1 = document.getElementById('cvoice-label-1');
+      const cvoiceLabel2 = document.getElementById('cvoice-label-2');
+
+      const cvoiceModal = document.getElementById('cvoice-modal');
+      const cvoiceModalTitle = document.getElementById('cvoice-modal-title');
+      const cvoiceModalClose = document.getElementById('cvoice-modal-close');
+      const cvoiceKeyInput = document.getElementById('cvoice-key-input');
+      const cvoiceLoadBtn = document.getElementById('cvoice-load-btn');
+      const cvoiceStatus = document.getElementById('cvoice-status');
+      const cvoicePickerWrap = document.getElementById('cvoice-picker-wrap');
+      const cvoiceSearch = document.getElementById('cvoice-search');
+      const cvoiceVoicesList = document.getElementById('cvoice-voices-list');
+      const cvoiceClearBtn = document.getElementById('cvoice-clear-btn');
+      const cvoiceDoneBtn = document.getElementById('cvoice-done-btn');
+
       const dot1 = document.getElementById('dot-1');
       const dot2 = document.getElementById('dot-2');
       const status1 = document.getElementById('status-1');
       const status2 = document.getElementById('status-2');
       const badgeGender1 = document.getElementById('badge-gender-1');
       const badgeGender2 = document.getElementById('badge-gender-2');
+      const badgeVoice1 = document.getElementById('badge-voice-1');
+      const badgeVoice2 = document.getElementById('badge-voice-2');
       const audioToggle1 = document.getElementById('audio-toggle-1');
       const audioToggle2 = document.getElementById('audio-toggle-2');
       const feed1 = document.getElementById('feed-1');
@@ -300,6 +416,11 @@
       try {
         const savedKey = localStorage.getItem('nvidia_api_key');
         if (savedKey) keyInput.value = savedKey;
+        const savedCvoice = localStorage.getItem('cvoice_api_key');
+        if (savedCvoice) {
+          state.cvoiceKey = savedCvoice;
+          cvoiceKeyInput.value = savedCvoice;
+        }
       } catch (_) {}
 
       toggleKeyVis.addEventListener('click', () => {
@@ -330,6 +451,189 @@
         return checked ? checked.value : 'homem';
       }
 
+      // === CVOICE MODAL & VOZES ===
+      function updateVoiceButtons() {
+        if (state.char1.cvoiceName) {
+          cvoiceLabel1.textContent = state.char1.cvoiceName;
+          cvoiceBtn1.classList.add('border-emerald-500/50', 'bg-emerald-500/15', 'text-emerald-300');
+        } else {
+          cvoiceLabel1.textContent = 'CVoice';
+          cvoiceBtn1.classList.remove('border-emerald-500/50', 'bg-emerald-500/15', 'text-emerald-300');
+        }
+
+        if (state.char2.cvoiceName) {
+          cvoiceLabel2.textContent = state.char2.cvoiceName;
+          cvoiceBtn2.classList.add('border-sky-500/50', 'bg-sky-500/15', 'text-sky-300');
+        } else {
+          cvoiceLabel2.textContent = 'CVoice';
+          cvoiceBtn2.classList.remove('border-sky-500/50', 'bg-sky-500/15', 'text-sky-300');
+        }
+      }
+
+      function stopPreviewAudio() {
+        if (state.previewAudio) {
+          state.previewAudio.pause();
+          state.previewAudio = null;
+        }
+      }
+
+      function renderVoiceList(filter = '') {
+        const q = filter.trim().toLowerCase();
+        const targetChar = state.editingVoiceFor === 1 ? state.char1 : state.char2;
+        const filtered = state.cvoiceVoices.filter((v) => {
+          const name = (v.name || '').toLowerCase();
+          const labels = Object.values(v.labels || {}).join(' ').toLowerCase();
+          return !q || name.includes(q) || labels.includes(q);
+        });
+
+        cvoiceVoicesList.innerHTML = '';
+        if (!filtered.length) {
+          cvoiceVoicesList.innerHTML = '<p class="text-xs text-zinc-500 py-3 text-center">Nenhuma voz encontrada.</p>';
+          return;
+        }
+
+        for (const v of filtered) {
+          const isSelected = targetChar.cvoiceId === v.voice_id;
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition ${
+            isSelected
+              ? 'border-emerald-500/60 bg-emerald-500/15 text-white'
+              : 'border-zinc-800 bg-zinc-950/70 text-zinc-200 hover:border-zinc-700'
+          }`;
+
+          const info = document.createElement('button');
+          info.type = 'button';
+          info.className = 'flex-1 text-left min-w-0 cursor-pointer';
+          const labelTags = Object.values(v.labels || {}).filter(Boolean).slice(0, 3).join(' · ');
+          info.innerHTML = `
+            <div class="font-semibold truncate">${v.name || v.voice_id}</div>
+            ${labelTags ? `<div class="text-[11px] text-zinc-400 truncate">${labelTags}</div>` : ''}
+          `;
+          info.addEventListener('click', () => {
+            targetChar.cvoiceId = v.voice_id;
+            targetChar.cvoiceName = v.name || v.voice_id;
+            updateVoiceButtons();
+            renderVoiceList(cvoiceSearch.value);
+          });
+
+          row.appendChild(info);
+
+          if (v.preview_url) {
+            const prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.title = 'Ouvir prévia';
+            prevBtn.className = 'rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-2 py-1 text-[11px] text-zinc-300 shrink-0 cursor-pointer';
+            prevBtn.textContent = '▶️ Ouvir';
+            prevBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              stopPreviewAudio();
+              state.previewAudio = new Audio(v.preview_url);
+              state.previewAudio.play().catch(() => {});
+            });
+            row.appendChild(prevBtn);
+          }
+
+          cvoiceVoicesList.appendChild(row);
+        }
+      }
+
+      async function loadCvoiceVoices() {
+        const key = cvoiceKeyInput.value.trim();
+        if (!key) {
+          cvoiceStatus.textContent = 'Digite a sua Chave API CVoice.';
+          cvoiceStatus.className = 'mt-1.5 text-xs text-red-400';
+          return;
+        }
+
+        state.cvoiceKey = key;
+        try {
+          localStorage.setItem('cvoice_api_key', key);
+        } catch (_) {}
+
+        cvoiceStatus.textContent = 'Carregando vozes do CVoice...';
+        cvoiceStatus.className = 'mt-1.5 text-xs text-zinc-400';
+        cvoiceLoadBtn.disabled = true;
+
+        try {
+          let res = await fetch('/api/cvoice-voices', {
+            method: 'GET',
+            headers: { 'xi-api-key': key }
+          });
+          if (res.status === 404 || res.status === 405) {
+            res = await fetch('https://cvoice.ai/api/eleven/v1/voices', {
+              method: 'GET',
+              headers: { 'xi-api-key': key }
+            });
+          }
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data?.detail?.message || data?.error || `Erro ${res.status}`);
+          }
+
+          state.cvoiceVoices = Array.isArray(data?.voices) ? data.voices : [];
+          cvoicePickerWrap.classList.remove('hidden');
+          cvoiceStatus.textContent = `${state.cvoiceVoices.length} vozes carregadas. Clique em uma voz para selecionar.`;
+          cvoiceStatus.className = 'mt-1.5 text-xs text-emerald-400';
+          renderVoiceList(cvoiceSearch.value);
+        } catch (err) {
+          cvoiceStatus.textContent = `Falha ao carregar vozes: ${err.message}`;
+          cvoiceStatus.className = 'mt-1.5 text-xs text-red-400';
+        } finally {
+          cvoiceLoadBtn.disabled = false;
+        }
+      }
+
+      function openCvoiceModal(charNum) {
+        state.editingVoiceFor = charNum;
+        cvoiceModalTitle.textContent = `🗣️ Voz CVoice — Personagem ${charNum}`;
+        if (state.cvoiceKey) cvoiceKeyInput.value = state.cvoiceKey;
+        cvoiceModal.classList.remove('hidden');
+        cvoiceModal.classList.add('flex');
+        if (state.cvoiceVoices.length) {
+          cvoicePickerWrap.classList.remove('hidden');
+          renderVoiceList(cvoiceSearch.value);
+        } else if (state.cvoiceKey) {
+          loadCvoiceVoices();
+        }
+      }
+
+      function closeCvoiceModal() {
+        stopPreviewAudio();
+        cvoiceModal.classList.add('hidden');
+        cvoiceModal.classList.remove('flex');
+      }
+
+      cvoiceBtn1.addEventListener('click', () => openCvoiceModal(1));
+      cvoiceBtn2.addEventListener('click', () => openCvoiceModal(2));
+      cvoiceModalClose.addEventListener('click', closeCvoiceModal);
+      cvoiceDoneBtn.addEventListener('click', closeCvoiceModal);
+      cvoiceLoadBtn.addEventListener('click', loadCvoiceVoices);
+      cvoiceSearch.addEventListener('input', () => renderVoiceList(cvoiceSearch.value));
+      cvoiceClearBtn.addEventListener('click', () => {
+        const targetChar = state.editingVoiceFor === 1 ? state.char1 : state.char2;
+        targetChar.cvoiceId = '';
+        targetChar.cvoiceName = '';
+        updateVoiceButtons();
+        renderVoiceList(cvoiceSearch.value);
+        closeCvoiceModal();
+      });
+
+      // === ÁUDIO NO PALCO ===
+      function stopCurrentPlayback() {
+        if (state.currentAudio) {
+          state.currentAudio.pause();
+          state.currentAudio = null;
+        }
+        if (state.currentAudioUrl) {
+          URL.revokeObjectURL(state.currentAudioUrl);
+          state.currentAudioUrl = null;
+        }
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      }
+
       function renderAudioButton(charNum) {
         const isChar1 = charNum === 1;
         const btn = isChar1 ? audioToggle1 : audioToggle2;
@@ -348,17 +652,13 @@
       audioToggle1.addEventListener('click', () => {
         state.char1.audioOn = !state.char1.audioOn;
         renderAudioButton(1);
-        if (!state.char1.audioOn && state.turn === 1 && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
+        if (!state.char1.audioOn && state.turn === 1) stopCurrentPlayback();
       });
 
       audioToggle2.addEventListener('click', () => {
         state.char2.audioOn = !state.char2.audioOn;
         renderAudioButton(2);
-        if (!state.char2.audioOn && state.turn === 2 && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
+        if (!state.char2.audioOn && state.turn === 2) stopCurrentPlayback();
       });
 
       let availableVoices = [];
@@ -391,23 +691,9 @@
         return pool[0];
       }
 
-      function speakText(text, gender, isAudioEnabled) {
+      function speakWithBrowser(text, gender) {
         return new Promise((resolve) => {
-          if (!state.running) return resolve();
-
-          if (!isAudioEnabled || !('speechSynthesis' in window)) {
-            const delayMs = Math.min(4500, Math.max(1800, text.length * 38));
-            const timer = setTimeout(resolve, delayMs);
-            const checkStop = setInterval(() => {
-              if (!state.running) {
-                clearTimeout(timer);
-                clearInterval(checkStop);
-                resolve();
-              }
-            }, 150);
-            return;
-          }
-
+          if (!state.running || !('speechSynthesis' in window)) return resolve();
           try {
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(text);
@@ -425,7 +711,6 @@
                 resolve();
               }
             };
-
             utter.onend = done;
             utter.onerror = done;
 
@@ -435,6 +720,105 @@
             setTimeout(resolve, 2200);
           }
         });
+      }
+
+      async function speakWithCvoice(text, voiceId) {
+        let res = await fetch('/api/cvoice-tts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'xi-api-key': state.cvoiceKey
+          },
+          body: JSON.stringify({
+            voiceId,
+            text,
+            modelId: 'eleven_multilingual_v2'
+          }),
+          signal: state.abortController ? state.abortController.signal : undefined
+        });
+
+        if (res.status === 404 || res.status === 405) {
+          res = await fetch(`https://cvoice.ai/api/eleven/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'xi-api-key': state.cvoiceKey
+            },
+            body: JSON.stringify({
+              text,
+              model_id: 'eleven_multilingual_v2'
+            }),
+            signal: state.abortController ? state.abortController.signal : undefined
+          });
+        }
+
+        if (!res.ok) {
+          let errMsg = `Erro CVoice ${res.status}`;
+          try {
+            const j = await res.json();
+            errMsg = j?.detail?.message || j?.error || errMsg;
+          } catch (_) {}
+          throw new Error(errMsg);
+        }
+
+        const blob = await res.blob();
+        if (!state.running) return;
+
+        const url = URL.createObjectURL(blob);
+        state.currentAudioUrl = url;
+        const audio = new Audio(url);
+        state.currentAudio = audio;
+
+        await new Promise((resolve) => {
+          let finished = false;
+          const done = () => {
+            if (!finished) {
+              finished = true;
+              clearTimeout(safetyTimer);
+              if (state.currentAudioUrl === url) {
+                URL.revokeObjectURL(url);
+                state.currentAudioUrl = null;
+              }
+              if (state.currentAudio === audio) state.currentAudio = null;
+              resolve();
+            }
+          };
+          audio.onended = done;
+          audio.onerror = done;
+          const safetyTimer = setTimeout(done, 25000);
+          audio.play().catch(done);
+        });
+      }
+
+      async function speakText(text, charObj) {
+        if (!state.running) return;
+
+        if (!charObj.audioOn) {
+          const delayMs = Math.min(4500, Math.max(1800, text.length * 38));
+          await new Promise((resolve) => {
+            const timer = setTimeout(resolve, delayMs);
+            const checkStop = setInterval(() => {
+              if (!state.running) {
+                clearTimeout(timer);
+                clearInterval(checkStop);
+                resolve();
+              }
+            }, 150);
+          });
+          return;
+        }
+
+        if (charObj.cvoiceId && state.cvoiceKey) {
+          try {
+            await speakWithCvoice(text, charObj.cvoiceId);
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError' || !state.running) return;
+            showToast(`CVoice falhou (${err.message}). Usando voz do navegador.`);
+          }
+        }
+
+        await speakWithBrowser(text, charObj.gender);
       }
 
       function setSpeakerUI(activeChar, phaseText) {
@@ -559,7 +943,7 @@
             appendMessage(current, reply);
 
             setSpeakerUI(current, currentChar.audioOn ? '🗣️ Falando...' : '🔇 Falando (áudio mudo)...');
-            await speakText(reply, currentChar.gender, currentChar.audioOn);
+            await speakText(reply, currentChar);
 
             if (!state.running) break;
             state.turn = current === 1 ? 2 : 1;
@@ -580,9 +964,7 @@
           state.abortController.abort();
           state.abortController = null;
         }
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
+        stopCurrentPlayback();
         dot1.className = 'h-3 w-3 rounded-full bg-zinc-600 shrink-0';
         dot2.className = 'h-3 w-3 rounded-full bg-zinc-600 shrink-0';
         status1.textContent = '⏸️ Parado';
@@ -631,6 +1013,20 @@
 
         badgeGender1.textContent = state.char1.gender === 'homem' ? 'Homem' : 'Mulher';
         badgeGender2.textContent = state.char2.gender === 'homem' ? 'Homem' : 'Mulher';
+
+        if (state.char1.cvoiceName) {
+          badgeVoice1.textContent = `🗣️ ${state.char1.cvoiceName}`;
+          badgeVoice1.classList.remove('hidden');
+        } else {
+          badgeVoice1.classList.add('hidden');
+        }
+        if (state.char2.cvoiceName) {
+          badgeVoice2.textContent = `🗣️ ${state.char2.cvoiceName}`;
+          badgeVoice2.classList.remove('hidden');
+        } else {
+          badgeVoice2.classList.add('hidden');
+        }
+
         renderAudioButton(1);
         renderAudioButton(2);
 
